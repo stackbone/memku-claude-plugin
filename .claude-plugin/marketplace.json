@@ -1,0 +1,22 @@
+{
+  "name": "memku",
+  "description": "Memku for Claude: the connection to your Memku installation and the skill that teaches its note format.",
+  "owner": {
+    "name": "Stackbone",
+    "url": "https://github.com/stackbone"
+  },
+  "plugins": [
+    {
+      "name": "memku",
+      "source": "./plugins/memku",
+      "description": "Connects Claude to your Memku installation (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You sign in with your Memku account.",
+      "category": "productivity"
+    },
+    {
+      "name": "memku-api-key",
+      "source": "./plugins/memku-api-key",
+      "description": "Connects Claude to your Memku installation (company memory: Markdown notes, search and a knowledge graph) with an API key instead of a sign-in, and teaches it Memku's note format.",
+      "category": "productivity"
+    }
+  ]
+}

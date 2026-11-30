@@ -1,0 +1,38 @@
+{
+  "name": "memku-api-key",
+  "displayName": "Memku (API key)",
+  "version": "0.1.0",
+  "description": "Connects Claude to your Memku installation (company memory: Markdown notes, search and a knowledge graph) with an API key instead of a sign-in, and teaches it Memku's note format.",
+  "author": {
+    "name": "Stackbone",
+    "url": "https://github.com/stackbone"
+  },
+  "homepage": "https://github.com/stackbone/memku-claude-plugin",
+  "repository": "https://github.com/stackbone/memku-claude-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["memku", "memory", "notes", "knowledge-base", "mcp"],
+  "userConfig": {
+    "memku_url": {
+      "type": "string",
+      "title": "Memku address",
+      "description": "The address you open your Memku installation at, such as https://memku.example.com. Leave out /api/mcp: the plugin adds it.",
+      "required": true
+    },
+    "api_key": {
+      "type": "string",
+      "title": "Memku API key",
+      "description": "An API key created in Memku, starting with memku_. It is kept in your system's secure storage and sent only to the address above.",
+      "required": true,
+      "sensitive": true
+    }
+  },
+  "mcpServers": {
+    "memku": {
+      "type": "http",
+      "url": "${user_config.memku_url}/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${user_config.api_key}"
+      }
+    }
+  }
+}

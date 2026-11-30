@@ -1,0 +1,28 @@
+{
+  "name": "memku",
+  "displayName": "Memku",
+  "version": "0.1.0",
+  "description": "Connects Claude to your Memku installation (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You sign in with your Memku account.",
+  "author": {
+    "name": "Stackbone",
+    "url": "https://github.com/stackbone"
+  },
+  "homepage": "https://github.com/stackbone/memku-claude-plugin",
+  "repository": "https://github.com/stackbone/memku-claude-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["memku", "memory", "notes", "knowledge-base", "mcp"],
+  "userConfig": {
+    "memku_url": {
+      "type": "string",
+      "title": "Memku address",
+      "description": "The address you open your Memku installation at, such as https://memku.example.com. Leave out /api/mcp: the plugin adds it.",
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "memku": {
+      "type": "http",
+      "url": "${user_config.memku_url}/api/mcp"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+# AGENTS.md — Memku Claude plugin
+
+The Claude plugin for [Memku](https://github.com/stackbone/memku): a marketplace with the plugins
+that connect Claude to a Memku installation and carry the `memku-notes` skill. This repository is
+**public**.
+
+## Rules
+
+- **Nothing confidential**: no prices, customer names, credentials, internal hostnames, or
+  anything about infrastructure that is not already public in `stackbone/memku`. Examples use
+  `memku.example.com`.
+- **English** for everything: files, comments, commit messages.
+- **Never invent an address.** A plugin either asks for the installation's address
+  (`userConfig`) or carries one that already exists and is public.
+- **The skills are generated.** `plugins/*/skills/` is rendered from the Memku source
+  (`packages/mcp/src/skills.ts`) and must stay byte-identical to it: never edit those files.
+  Change the text in the product, then regenerate here (see Commands). Every plugin carries the
+  same copy.
+- **One way to authenticate per plugin.** Claude Code never falls back to the OAuth sign-in once
+  a server configures an `Authorization` header, and it sends the header even when the value
+  behind it is empty. A plugin therefore configures either no header (`memku`) or a required key
+  (`memku-api-key`), never an optional one.
+- **Names are permanent.** The marketplace name (`memku`), the plugin names and the `userConfig`
+  keys are what people's installs and saved values are recorded under. Change `displayName`,
+  never `name`.
+- **Bump `version`** in a plugin's `plugin.json` in every change that should reach people who
+  installed it; with the version unchanged, `claude plugin update` keeps their old copy.
+- **Only what Claude needs**: the MCP connection and the skills. No hooks, commands, agents or
+  `bin/` unless asked for (a top-level `bin/` also stops claude.ai and Cowork from installing a
+  plugin).
+- Every commit is signed off (`git commit -s`). Never `git push`; commit only when asked.
+- Check plugin behaviour against the current documentation at
+  <https://code.claude.com/docs/en/plugins/manifest-reference.md>, not from memory, and with the
+  commands below.
+
+## Layout
+
+```
+.claude-plugin/marketplace.json   The marketplace: one entry per plugin, by relative path
+plugins/memku/                    Asks for the address; sign-in with OAuth
+plugins/memku-api-key/            Asks for the address and an API key
+plugins/<name>/skills/            Generated, see above
+scripts/sync-skill.mjs            Renders the skills from a Memku checkout, or checks them
+```
+
+A new variant, such as one whose address is fixed instead of asked, is a new directory under
+`plugins/` with its own `plugin.json`, plus an entry in `marketplace.json`; nothing existing
+moves. The sync script writes the skills into every directory under `plugins/` that has a
+manifest.
+
+## Commands
+
+| Command                                                | What it does                                             |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| `claude plugin validate --strict .`                    | Validates the marketplace and every plugin's manifest    |
+| `claude plugin validate --strict ./plugins/<name>`     | Validates one plugin, with the directory's checks listed |
+| `node scripts/sync-skill.mjs <memku checkout>`         | Regenerates the skills from the product                  |
+| `node scripts/sync-skill.mjs <memku checkout> --check` | Fails when a skill here differs from the product         |
+
+The sync script needs Node 22.18 or later and only reads the checkout. Run the check, and both
+validations, before every commit.
+
+To try a change without touching your own Claude Code settings, use a throwaway configuration
+directory:
+
+```bash
+export CLAUDE_CONFIG_DIR="$(mktemp -d)"
+claude plugin marketplace add ./
+claude plugin install memku@memku --config memku_url=https://memku.example.com
+claude plugin configure memku@memku
+claude mcp list
+```
