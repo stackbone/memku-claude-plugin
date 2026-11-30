@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../../assets/banner.png" alt="Memku" width="640">
+</p>
+
 # Memku
 
 Connects Claude Code to your Memku installation and teaches Claude Memku's note format. Memku is

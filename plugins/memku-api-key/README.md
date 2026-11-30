@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="../../assets/banner.png" alt="Memku" width="640">
+</p>
+
 # Memku (API key)
 
 Connects Claude Code to your Memku installation with an API key instead of a sign-in, and teaches
