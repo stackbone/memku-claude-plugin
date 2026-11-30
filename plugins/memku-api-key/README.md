@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../assets/banner.png" alt="Memku" width="640">
+  <img src="../../assets/banner.png" alt="Memku" width="100%">
 </p>
 
 # Memku (API key)
