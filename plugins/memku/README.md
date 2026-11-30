@@ -4,21 +4,21 @@
 
 # Memku
 
-Connects Claude Code to your Memku installation and teaches Claude Memku's note format. Memku is
-open source company memory for people and AI agents: Markdown notes with observations and
-relations, search, and a remote MCP server.
+Connects Claude Code to Memku Cloud, the hosted Memku at `memku.io`, and teaches Claude Memku's
+note format. Memku is open source company memory for people and AI agents: Markdown notes with
+observations and relations, search, and a remote MCP server.
 
-At install the plugin asks for the address of your installation, such as
-`https://memku.example.com`, and reaches its MCP server at `<address>/api/mcp`. You then sign in
-with your Memku account from `/mcp` and choose what the connection may do. For a connection
-without a sign-in, enter an API key created in Memku when asked: it is kept in your system's
-secure storage and sent in the `x-api-key` header to that address only. The plugin also brings
-the `memku-notes` skill, the same text Memku publishes.
+The plugin asks nothing at install: it reaches `https://mcp.memku.io/mcp`. You then sign in with
+your Memku account from `/mcp` and, on the consent screen, choose the organization the
+connection reaches and what it may do. One connection reaches one organization. Sign-in is the
+only way in: Memku Cloud refuses API keys at this address, so the plugin offers none. The plugin
+also brings the `memku-notes` skill, the same text Memku publishes.
 
 ```bash
 claude plugin marketplace add stackbone/memku-claude-plugin
 claude plugin install memku@memku
 ```
 
-Install, configuration, signing in and troubleshooting are described in the
+For a Memku installation you run yourself, install `memku-self-hosted@memku` instead. Install, signing in,
+more than one organization and troubleshooting are described in the
 [repository's README](https://github.com/stackbone/memku-claude-plugin#readme).
