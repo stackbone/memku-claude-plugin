@@ -1,13 +1,14 @@
 {
   "name": "memku-self-hosted",
   "displayName": "Memku (self-hosted)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Connects Claude to a Memku installation you or your company run (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You enter its address, then sign in with your Memku account or give an API key.",
   "author": {
     "name": "Stackbone",
     "url": "https://github.com/stackbone"
   },
   "homepage": "https://github.com/stackbone/memku-claude-plugin",
+  "privacyPolicyUrl": "https://memku.io/privacy",
   "repository": "https://github.com/stackbone/memku-claude-plugin",
   "license": "Apache-2.0",
   "keywords": ["memku", "memory", "notes", "knowledge-base", "mcp"],
