@@ -22,7 +22,10 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
   authentication: empty, it counts as no key and the sign-in is offered.
 - **Names are permanent.** The marketplace name (`memku`), the plugin names and the `userConfig`
   keys are what people's installs and saved values are recorded under. Change `displayName`,
-  never `name`.
+  never `name`. The one exception was taken on 2026-11-30, while almost nobody had installed
+  anything: the plugin then called `memku` (self-hosted, 0.2.0) became `memku-self-hosted`, and
+  `memku` became the Memku Cloud plugin (1.0.0). The README tells those who installed the old
+  `memku` how to move. Do not repeat it: a new variant gets a new name.
 - **Bump `version`** in a plugin's `plugin.json` in every change that should reach people who
   installed it; with the version unchanged, `claude plugin update` keeps their old copy.
 - **Only what Claude needs**: the MCP connection and the skills. No hooks, commands, agents or
@@ -37,13 +40,13 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
 
 ```
 .claude-plugin/marketplace.json   The marketplace: one entry per plugin, by relative path
-plugins/memku-cloud/              Memku Cloud: fixed address https://mcp.memku.io/mcp, OAuth sign-in only
-plugins/memku/                    Self-hosted: asks for the address and an optional API key; OAuth sign-in without one
+plugins/memku/                    Memku Cloud: fixed address https://mcp.memku.io/mcp, OAuth sign-in only
+plugins/memku-self-hosted/        Self-hosted: asks for the address and an optional API key; OAuth sign-in without one
 plugins/<name>/skills/            Generated, see above
 scripts/sync-skill.mjs            Renders the skills from a Memku checkout, or checks them
 ```
 
-A new variant, as `memku-cloud` was beside `memku`, is a new directory under
+A new variant, such as another fixed address, is a new directory under
 `plugins/` with its own `plugin.json`, plus an entry in `marketplace.json`; nothing existing
 moves. The sync script writes the skills into every directory under `plugins/` that has a
 manifest.
@@ -66,7 +69,8 @@ directory:
 ```bash
 export CLAUDE_CONFIG_DIR="$(mktemp -d)"
 claude plugin marketplace add ./
-claude plugin install memku@memku --config memku_url=https://memku.example.com
-claude plugin configure memku@memku
+claude plugin install memku@memku
+claude plugin install memku-self-hosted@memku --config memku_url=https://memku.example.com
+claude plugin configure memku-self-hosted@memku
 claude mcp list
 ```

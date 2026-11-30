@@ -14,10 +14,10 @@ is the Claude marketplace for it. Installing one of its plugins gives Claude:
 
 There are two plugins. Install the one for where your Memku is:
 
-| Your Memku                                                | Plugin        | Connects to                | At install                           |
-| --------------------------------------------------------- | ------------- | -------------------------- | ------------------------------------ |
-| **Memku Cloud**, at `memku.io`                            | `memku-cloud` | `https://mcp.memku.io/mcp` | Nothing to enter: you sign in        |
-| **An installation you or your company run** (self-hosted) | `memku`       | `<your address>/api/mcp`   | Its address, and an optional API key |
+| Your Memku                                                | Plugin              | Connects to                | At install                           |
+| --------------------------------------------------------- | ------------------- | -------------------------- | ------------------------------------ |
+| **Memku Cloud**, at `memku.io`                            | `memku`             | `https://mcp.memku.io/mcp` | Nothing to enter: you sign in        |
+| **An installation you or your company run** (self-hosted) | `memku-self-hosted` | `<your address>/api/mcp`   | Its address, and an optional API key |
 
 Both can be installed side by side; see [Both plugins together](#both-plugins-together).
 
@@ -29,20 +29,20 @@ Add this repository as a marketplace, then install the plugin. From your shell:
 
 ```bash
 claude plugin marketplace add stackbone/memku-claude-plugin
-claude plugin install memku-cloud@memku
+claude plugin install memku@memku
 ```
 
 Or inside a session: `/plugin marketplace add stackbone/memku-claude-plugin`, then
-`/plugin install memku-cloud@memku`. Claude Code asks nothing: the address is part of the
+`/plugin install memku@memku`. Claude Code asks nothing: the address is part of the
 plugin.
 
 ### Sign in
 
-Start a session, run `/mcp`, pick the Memku Cloud server (`plugin:memku-cloud:memku-cloud`) and
+Start a session, run `/mcp`, pick the Memku Cloud server (`plugin:memku:memku`) and
 authenticate. Your browser opens Memku, where you sign in and, on the consent screen, choose the
 organization this connection reaches and what it may do: read only, read and write, or with
 administration (see [Tools](#tools)). Claude Code keeps the token and renews it. From a shell,
-`claude mcp login plugin:memku-cloud:memku-cloud` does the same.
+`claude mcp login plugin:memku:memku` does the same.
 
 Claude acts as you: it reaches only the spaces you can read in that organization, and gets "not
 found" for the rest.
@@ -64,7 +64,7 @@ claude mcp add --transport http memku-acme https://mcp.memku.io/mcp
 
 Claude Code counts a server you add yourself as the same server as a plugin's when both have the
 same address, and keeps only yours: once you add one, the plugin's connection
-(`plugin:memku-cloud:memku-cloud`) no longer appears in `/mcp`. So add one connection per
+(`plugin:memku:memku`) no longer appears in `/mcp`. So add one connection per
 organization, the first one included (for example `memku-acme` and `memku-globex`); connections
 you add yourself are kept side by side. The plugin still brings the skill. Removing your
 connections (`claude mcp remove <name>`) brings the plugin's back. This was tested with Claude
@@ -84,8 +84,28 @@ Memku's server also publishes the `memku-notes` skill to its clients as the reso
 
 ## Self-hosted Memku
 
-The `memku` plugin is for a Memku installation you or your company run. You need its address, the
+The `memku-self-hosted` plugin is for a Memku installation you or your company run. You need its address, the
 one you open Memku at in a browser, such as `https://memku.example.com`.
+
+### If you installed `memku` for your own installation
+
+Up to version 0.2.0, the plugin called `memku` was this one, for a self-hosted installation. From
+version 1.0.0, `memku` is the Memku Cloud plugin and this one is called `memku-self-hosted`. When
+you update (`claude plugin marketplace update memku`, then `claude plugin update memku@memku`),
+your `memku@memku` becomes the Memku Cloud plugin: its server keeps the name
+`plugin:memku:memku` but now connects to `https://mcp.memku.io/mcp` and asks you to sign in to
+Memku Cloud. The address you entered is no longer used: it stays saved under `memku@memku`, and
+nothing reads it. To keep reaching your installation:
+
+```bash
+claude plugin install memku-self-hosted@memku --config memku_url=https://memku.example.com
+claude plugin uninstall memku@memku   # unless you also use Memku Cloud
+```
+
+Then sign in again from `/mcp` (the server is now `plugin:memku-self-hosted:memku`), or enter
+your API key again with `/plugin configure memku-self-hosted@memku`. Permission rules written for
+`mcp__plugin_memku_memku__<tool>` now apply to Memku Cloud's tools: rename them to
+`mcp__plugin_memku-self-hosted_memku__<tool>`. This was tested with Claude Code 2.1.326.
 
 ### Install in Claude Code
 
@@ -93,11 +113,11 @@ Add this repository as a marketplace, then install the plugin. From your shell:
 
 ```bash
 claude plugin marketplace add stackbone/memku-claude-plugin
-claude plugin install memku@memku
+claude plugin install memku-self-hosted@memku
 ```
 
 Or inside a session: `/plugin marketplace add stackbone/memku-claude-plugin`, then
-`/plugin install memku@memku`.
+`/plugin install memku-self-hosted@memku`.
 
 Claude Code then asks two questions:
 
@@ -107,16 +127,16 @@ Claude Code then asks two questions:
 | **Memku API key** | Leave it empty to sign in with your Memku account. Or a key created in Memku, starting with `memku_`; the input is masked. |
 
 Installing from the shell does not ask: pass the address with
-`claude plugin install memku@memku --config memku_url=https://memku.example.com`, or answer
-later with `/plugin configure memku@memku` in a session. The same command changes your answers
+`claude plugin install memku-self-hosted@memku --config memku_url=https://memku.example.com`, or answer
+later with `/plugin configure memku-self-hosted@memku` in a session. The same command changes your answers
 afterwards.
 
 #### Sign in
 
 With the key left empty, start a session, run `/mcp`, pick the Memku server
-(`plugin:memku:memku`) and authenticate. Your browser opens Memku, where you sign in and choose
+(`plugin:memku-self-hosted:memku`) and authenticate. Your browser opens Memku, where you sign in and choose
 what this connection may do (see [Tools](#tools)). Claude Code keeps the token and renews it.
-From a shell, `claude mcp login plugin:memku:memku` does the same.
+From a shell, `claude mcp login plugin:memku-self-hosted:memku` does the same.
 
 Claude acts as you: it reaches only the spaces you can read, and gets "not found" for the rest.
 
@@ -128,7 +148,7 @@ the key and there is nothing to sign in to. The key decides what Claude may reac
 
 The key is stored in your system's secure storage, not in `settings.json`, and is sent in the
 `x-api-key` header only to the address you entered. Because it is a secret, enter it in the
-dialog (`/plugin configure memku@memku`) rather than on a command line, where it would stay in
+dialog (`/plugin configure memku-self-hosted@memku`) rather than on a command line, where it would stay in
 your shell history. To go back to signing in, clear the key in the same dialog.
 
 #### Why the key goes in `x-api-key`
@@ -143,7 +163,7 @@ sign-in, and `/mcp` offers it. This was tested with Claude Code 2.1.326.
 
 Earlier versions of this marketplace had a second plugin, `memku-api-key`, for the key. It is
 gone: if you installed it, run `claude plugin uninstall memku-api-key@memku`, then install
-`memku` and enter the key there.
+`memku-self-hosted` and enter the key there.
 
 #### The address
 
@@ -195,30 +215,30 @@ reading and writing (the default), and administration on top of writing.
 | Administer (`mcp:admin`) | `create_space`, `update_space`, `delete_space`, `list_space_grants`, `grant_space`, `revoke_space_grant`, `rename_file`, `delete_file`                                                                                                               |
 
 Every tool names the space it acts on, and every call is checked again on the server. In Claude
-Code a tool's full name is `mcp__plugin_memku-cloud_memku-cloud__<tool>` with Memku Cloud and
-`mcp__plugin_memku_memku__<tool>` with the self-hosted plugin; use that form in permission rules.
+Code a tool's full name is `mcp__plugin_memku_memku__<tool>` with Memku Cloud and
+`mcp__plugin_memku-self-hosted_memku__<tool>` with the self-hosted plugin; use that form in permission rules.
 
 ### The skill
 
-`memku-notes` (`/memku-cloud:memku-notes` or `/memku:memku-notes`) says how to write a Memku note and which tool to use for
+`memku-notes` (`/memku:memku-notes` or `/memku-self-hosted:memku-notes`) says how to write a Memku note and which tool to use for
 what: `remember` for one decision or fact, `edit_note` to add or change part of a note,
 `write_note` to start or replace one. Claude loads it on its own before writing a note. Its text
 is the one Memku itself publishes, copied here unchanged.
 
 ## Both plugins together
 
-`memku-cloud` and `memku` can be installed at the same time, for someone who uses Memku Cloud and
-a self-hosted installation. Each plugin has its own server (`plugin:memku-cloud:memku-cloud` and
-`plugin:memku:memku`) at its own address, each with its own sign-in, so neither hides the other:
+`memku` and `memku-self-hosted` can be installed at the same time, for someone who uses Memku Cloud and
+a self-hosted installation. Each plugin has its own server (`plugin:memku:memku` and
+`plugin:memku-self-hosted:memku`) at its own address, each with its own sign-in, so neither hides the other:
 Claude Code only merges servers that share an address. Each also carries a copy of the
-`memku-notes` skill (`/memku-cloud:memku-notes` and `/memku:memku-notes`); the two copies are
+`memku-notes` skill (`/memku:memku-notes` and `/memku-self-hosted:memku-notes`); the two copies are
 identical.
 
 ## Update
 
 ```bash
 claude plugin marketplace update memku
-claude plugin update memku-cloud@memku   # or memku@memku
+claude plugin update memku@memku   # or memku-self-hosted@memku
 ```
 
 Restart Claude Code to apply it. The answers you gave at install are kept.
@@ -226,7 +246,7 @@ Restart Claude Code to apply it. The answers you gave at install are kept.
 ## Remove
 
 ```bash
-claude plugin uninstall memku-cloud@memku   # or memku@memku
+claude plugin uninstall memku@memku   # or memku-self-hosted@memku
 claude plugin marketplace remove memku
 ```
 
@@ -236,6 +256,9 @@ delete the API key) in Memku.
 
 ## Troubleshooting
 
+- **`memku@memku` now asks to sign in to Memku Cloud instead of reaching your installation**:
+  `memku` is the Memku Cloud plugin from version 1.0.0; see
+  [If you installed `memku` for your own installation](#if-you-installed-memku-for-your-own-installation).
 - **Memku Cloud needs authentication**: run `/mcp` and sign in. An API key does not work at
   `https://mcp.memku.io/mcp`.
 - **The Memku Cloud server is missing from `/mcp`**: a server you added yourself has the same
@@ -243,13 +266,13 @@ delete the API key) in Memku.
   [More than one organization](#more-than-one-organization). `claude mcp list` shows it.
 - **The self-hosted server needs authentication**: with no API key, run `/mcp` and sign in. With a key, the
   server refused it (mistyped, revoked or expired), and signing in does not help while the key is
-  sent: enter a valid key, or clear it, with `/plugin configure memku@memku`.
+  sent: enter a valid key, or clear it, with `/plugin configure memku-self-hosted@memku`.
 - **"URL is unset or invalid"**: the address is empty or has no `https://`.
 - **The connection fails although the address opens in a browser**: it probably carries a path;
   see [The address](#the-address).
 - **The self-hosted server is missing from `/mcp`**: the address is still empty (Claude Code does not load
   the server until it is set), or the old `memku-api-key` plugin is installed too with the same
-  address. Run `/plugin configure memku@memku`, or uninstall `memku-api-key@memku`.
+  address. Run `/plugin configure memku-self-hosted@memku`, or uninstall `memku-api-key@memku`.
 
 ## Contributing
 

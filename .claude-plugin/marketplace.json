@@ -7,15 +7,15 @@
   },
   "plugins": [
     {
-      "name": "memku-cloud",
-      "source": "./plugins/memku-cloud",
-      "description": "For Memku Cloud, the hosted Memku at memku.io: connects Claude to it and teaches it Memku's note format. Nothing to enter: you sign in with your Memku account and choose the organization. For an installation you run yourself, install memku instead.",
+      "name": "memku",
+      "source": "./plugins/memku",
+      "description": "For Memku Cloud, the hosted Memku at memku.io: connects Claude to it and teaches it Memku's note format. Nothing to enter: you sign in with your Memku account and choose the organization. For an installation you run yourself, install memku-self-hosted instead.",
       "category": "productivity"
     },
     {
       "name": "memku-self-hosted",
       "source": "./plugins/memku-self-hosted",
-      "description": "For a Memku installation you or your company run yourself: connects Claude to it and teaches it Memku's note format. You enter its address, then sign in with your Memku account or give an API key. For Memku Cloud at memku.io, install memku-cloud instead.",
+      "description": "For a Memku installation you or your company run yourself: connects Claude to it and teaches it Memku's note format. You enter its address, then sign in with your Memku account or give an API key. For Memku Cloud at memku.io, install memku instead.",
       "category": "productivity"
     }
   ]

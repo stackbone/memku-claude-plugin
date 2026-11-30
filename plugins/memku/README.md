@@ -2,7 +2,7 @@
   <img src="../../assets/banner.png" alt="Memku" width="100%">
 </p>
 
-# Memku Cloud
+# Memku
 
 Connects Claude Code to Memku Cloud, the hosted Memku at `memku.io`, and teaches Claude Memku's
 note format. Memku is open source company memory for people and AI agents: Markdown notes with
@@ -16,9 +16,9 @@ also brings the `memku-notes` skill, the same text Memku publishes.
 
 ```bash
 claude plugin marketplace add stackbone/memku-claude-plugin
-claude plugin install memku-cloud@memku
+claude plugin install memku@memku
 ```
 
-For a Memku installation you run yourself, install `memku@memku` instead. Install, signing in,
+For a Memku installation you run yourself, install `memku-self-hosted@memku` instead. Install, signing in,
 more than one organization and troubleshooting are described in the
 [repository's README](https://github.com/stackbone/memku-claude-plugin#readme).

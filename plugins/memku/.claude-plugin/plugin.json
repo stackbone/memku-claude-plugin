@@ -1,8 +1,8 @@
 {
-  "name": "memku-cloud",
-  "displayName": "Memku Cloud",
-  "version": "0.1.0",
-  "description": "Connects Claude to Memku Cloud at memku.io (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You sign in with your Memku account and choose the organization.",
+  "name": "memku",
+  "displayName": "Memku",
+  "version": "1.0.0",
+  "description": "Connects Claude to Memku Cloud at memku.io (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You sign in with your Memku account and choose the organization. For an installation you run yourself, use memku-self-hosted.",
   "author": {
     "name": "Stackbone",
     "url": "https://github.com/stackbone"
@@ -13,7 +13,7 @@
   "keywords": ["memku", "memory", "notes", "knowledge-base", "mcp"],
   "icon": "./.claude-plugin/icon.png",
   "mcpServers": {
-    "memku-cloud": {
+    "memku": {
       "type": "http",
       "url": "https://mcp.memku.io/mcp"
     }
