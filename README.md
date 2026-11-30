@@ -28,57 +28,51 @@ claude plugin install memku@memku
 Or inside a session: `/plugin marketplace add stackbone/memku-claude-plugin`, then
 `/plugin install memku@memku`.
 
-Claude Code then asks one question:
+Claude Code then asks two questions:
 
-| Question          | What to enter                                                                    |
-| ----------------- | -------------------------------------------------------------------------------- |
-| **Memku address** | The address of your installation, such as `https://memku.example.com`. Required. |
+| Question          | What to enter                                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Memku address** | The address of your installation, such as `https://memku.example.com`. Required.                                           |
+| **Memku API key** | Leave it empty to sign in with your Memku account. Or a key created in Memku, starting with `memku_`; the input is masked. |
 
-Installing from the shell does not ask: pass the value with
+Installing from the shell does not ask: pass the address with
 `claude plugin install memku@memku --config memku_url=https://memku.example.com`, or answer
-later with `/plugin configure memku@memku` in a session. The same command changes the address
+later with `/plugin configure memku@memku` in a session. The same command changes your answers
 afterwards.
 
 ### Sign in
 
-Start a session, run `/mcp`, pick the Memku server (`plugin:memku:memku`) and
-authenticate. Your browser opens Memku, where you sign in and choose what this connection may do
-(see [Tools](#tools)). Claude Code keeps the token and renews it. From a shell,
-`claude mcp login plugin:memku:memku` does the same.
+With the key left empty, start a session, run `/mcp`, pick the Memku server
+(`plugin:memku:memku`) and authenticate. Your browser opens Memku, where you sign in and choose
+what this connection may do (see [Tools](#tools)). Claude Code keeps the token and renews it.
+From a shell, `claude mcp login plugin:memku:memku` does the same.
 
 Claude acts as you: it reaches only the spaces you can read, and gets "not found" for the rest.
 
 ### With an API key instead
 
 For a machine with no browser, or a connection that should not depend on a person's sign-in,
-install the other plugin of this marketplace. It asks for the address and for an API key created
-in Memku:
+create an API key in Memku and enter it as the **Memku API key**. Claude Code then connects with
+the key and there is nothing to sign in to. The key decides what Claude may reach and do.
 
-```bash
-claude plugin install memku-api-key@memku
-```
+The key is stored in your system's secure storage, not in `settings.json`, and is sent in the
+`x-api-key` header only to the address you entered. Because it is a secret, enter it in the
+dialog (`/plugin configure memku@memku`) rather than on a command line, where it would stay in
+your shell history. To go back to signing in, clear the key in the same dialog.
 
-| Question          | What to enter                                                                  |
-| ----------------- | ------------------------------------------------------------------------------ |
-| **Memku address** | The address of your installation. Required.                                    |
-| **Memku API key** | A key created in Memku, starting with `memku_`. Required; the input is masked. |
-
-The key is stored in your system's secure storage, not in `settings.json`, and is sent as
-`Authorization: Bearer <key>` only to the address you entered. Because it is a secret, enter it
-in the dialog (`/plugin configure memku-api-key@memku`) rather than on a command line, where it
-would stay in your shell history.
-
-Install **one** of the two plugins, not both. They reach the same address, and Claude Code loads
-only the first of two plugin servers with the same URL.
-
-### Why two plugins
+### Why the key goes in `x-api-key`
 
 Claude Code decides how to authenticate a server from its configuration: when an
 `Authorization` header is configured it uses that header and never falls back to the OAuth
-sign-in. A single plugin with an optional key was tested (Claude Code 2.1.326): with the key left
-empty the header is still sent, as a bare `Bearer`, the server rejects it, and Claude Code
-reports the connection as failed instead of offering the sign-in. So each way of authenticating
-is its own plugin: `memku` configures no header, `memku-api-key` always sends one.
+sign-in, and it sends the header even when the value behind it is empty. An optional key in
+`Authorization` would therefore break the sign-in for everyone who leaves it empty. Memku also
+reads a key from `x-api-key`, a header Claude Code does not treat as authentication, so the
+plugin always sends that one: an empty `x-api-key` counts as no key, the server asks for a
+sign-in, and `/mcp` offers it. This was tested with Claude Code 2.1.326.
+
+Earlier versions of this marketplace had a second plugin, `memku-api-key`, for the key. It is
+gone: if you installed it, run `claude plugin uninstall memku-api-key@memku`, then install
+`memku` and enter the key there.
 
 ### The address
 
@@ -129,8 +123,7 @@ reading and writing (the default), and administration on top of writing.
 | Administer (`mcp:admin`) | `create_space`, `update_space`, `delete_space`, `list_space_grants`, `grant_space`, `revoke_space_grant`, `rename_file`, `delete_file`                                                                                                               |
 
 Every tool names the space it acts on, and every call is checked again on the server. In Claude
-Code a tool's full name is `mcp__plugin_memku_memku__<tool>` (with the API key plugin,
-`mcp__plugin_memku-api-key_memku__<tool>`); use that form in permission rules.
+Code a tool's full name is `mcp__plugin_memku_memku__<tool>`; use that form in permission rules.
 
 ### The skill
 
@@ -161,15 +154,15 @@ delete the API key) in Memku.
 
 ## Troubleshooting
 
-- **The server needs authentication**: run `/mcp` and sign in (`memku` plugin).
-- **"Server rejected the configured Authorization header"** (`memku-api-key` plugin): the key is
-  missing, mistyped or revoked. Enter it again with `/plugin configure memku-api-key@memku`.
+- **The server needs authentication**: with no API key, run `/mcp` and sign in. With a key, the
+  server refused it (mistyped, revoked or expired), and signing in does not help while the key is
+  sent: enter a valid key, or clear it, with `/plugin configure memku@memku`.
 - **"URL is unset or invalid"**: the address is empty or has no `https://`.
 - **The connection fails although the address opens in a browser**: it probably carries a path;
   see [The address](#the-address).
-- **The server is missing from `/mcp`**: a required answer is still empty (Claude Code does not
-  load the server until the address, and the key for `memku-api-key`, are set), or both plugins
-  are installed with the same address. Run `/plugin configure`, or uninstall one.
+- **The server is missing from `/mcp`**: the address is still empty (Claude Code does not load
+  the server until it is set), or the old `memku-api-key` plugin is installed too with the same
+  address. Run `/plugin configure memku@memku`, or uninstall `memku-api-key@memku`.
 
 ## Contributing
 
