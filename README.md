@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/banner.png" alt="Memku" width="640">
+</p>
+
 # Memku for Claude
 
 [Memku](https://github.com/stackbone/memku) is open source company memory for people and AI agents:
