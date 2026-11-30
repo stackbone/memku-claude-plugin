@@ -1,11 +1,17 @@
 {
   "name": "memku",
-  "description": "Memku for Claude: the connection to your Memku installation and the skill that teaches its note format.",
+  "description": "Memku for Claude: the connection to Memku Cloud or to your own Memku installation, and the skill that teaches its note format.",
   "owner": {
     "name": "Stackbone",
     "url": "https://github.com/stackbone"
   },
   "plugins": [
+    {
+      "name": "memku-cloud",
+      "source": "./plugins/memku-cloud",
+      "description": "For Memku Cloud, the hosted Memku at memku.io: connects Claude to it and teaches it Memku's note format. Nothing to enter: you sign in with your Memku account and choose the organization. For an installation you run yourself, install memku instead.",
+      "category": "productivity"
+    },
     {
       "name": "memku",
       "source": "./plugins/memku",

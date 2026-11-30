@@ -1,8 +1,8 @@
 # AGENTS.md — Memku Claude plugin
 
 The Claude plugin for [Memku](https://github.com/stackbone/memku): a marketplace with the plugins
-that connect Claude to a Memku installation and carry the `memku-notes` skill. This repository is
-**public**.
+that connect Claude to Memku Cloud or to a self-hosted Memku installation and carry the
+`memku-notes` skill. This repository is **public**.
 
 ## Rules
 
@@ -37,12 +37,13 @@ that connect Claude to a Memku installation and carry the `memku-notes` skill. T
 
 ```
 .claude-plugin/marketplace.json   The marketplace: one entry per plugin, by relative path
-plugins/memku/                    Asks for the address and an optional API key; OAuth sign-in without one
+plugins/memku-cloud/              Memku Cloud: fixed address https://mcp.memku.io/mcp, OAuth sign-in only
+plugins/memku/                    Self-hosted: asks for the address and an optional API key; OAuth sign-in without one
 plugins/<name>/skills/            Generated, see above
 scripts/sync-skill.mjs            Renders the skills from a Memku checkout, or checks them
 ```
 
-A new variant, such as one whose address is fixed instead of asked, is a new directory under
+A new variant, as `memku-cloud` was beside `memku`, is a new directory under
 `plugins/` with its own `plugin.json`, plus an entry in `marketplace.json`; nothing existing
 moves. The sync script writes the skills into every directory under `plugins/` that has a
 manifest.
