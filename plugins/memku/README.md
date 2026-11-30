@@ -10,7 +10,9 @@ relations, search, and a remote MCP server.
 
 At install the plugin asks for the address of your installation, such as
 `https://memku.example.com`, and reaches its MCP server at `<address>/api/mcp`. You then sign in
-with your Memku account from `/mcp` and choose what the connection may do. The plugin also brings
+with your Memku account from `/mcp` and choose what the connection may do. For a connection
+without a sign-in, enter an API key created in Memku when asked: it is kept in your system's
+secure storage and sent in the `x-api-key` header to that address only. The plugin also brings
 the `memku-notes` skill, the same text Memku publishes.
 
 ```bash

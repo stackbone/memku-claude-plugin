@@ -16,10 +16,10 @@ that connect Claude to a Memku installation and carry the `memku-notes` skill. T
   (`packages/mcp/src/skills.ts`) and must stay byte-identical to it: never edit those files.
   Change the text in the product, then regenerate here (see Commands). Every plugin carries the
   same copy.
-- **One way to authenticate per plugin.** Claude Code never falls back to the OAuth sign-in once
-  a server configures an `Authorization` header, and it sends the header even when the value
-  behind it is empty. A plugin therefore configures either no header (`memku`) or a required key
-  (`memku-api-key`), never an optional one.
+- **Never configure an `Authorization` header.** Claude Code never falls back to the OAuth
+  sign-in once a server configures one, and it sends it even when the value behind it is empty.
+  The optional API key goes in `x-api-key`, which Memku reads and Claude Code does not treat as
+  authentication: empty, it counts as no key and the sign-in is offered.
 - **Names are permanent.** The marketplace name (`memku`), the plugin names and the `userConfig`
   keys are what people's installs and saved values are recorded under. Change `displayName`,
   never `name`.
@@ -37,8 +37,7 @@ that connect Claude to a Memku installation and carry the `memku-notes` skill. T
 
 ```
 .claude-plugin/marketplace.json   The marketplace: one entry per plugin, by relative path
-plugins/memku/                    Asks for the address; sign-in with OAuth
-plugins/memku-api-key/            Asks for the address and an API key
+plugins/memku/                    Asks for the address and an optional API key; OAuth sign-in without one
 plugins/<name>/skills/            Generated, see above
 scripts/sync-skill.mjs            Renders the skills from a Memku checkout, or checks them
 ```
