@@ -21,4 +21,4 @@ claude plugin install memku@memku
 
 For a Memku installation you run yourself, install `memku-self-hosted@memku` instead. Install, signing in,
 more than one organization and troubleshooting are described in the
-[repository's README](https://github.com/stackbone/memku-claude-plugin#readme).
+[full guide](https://github.com/stackbone/memku-claude-plugin/blob/main/docs/guide.md).

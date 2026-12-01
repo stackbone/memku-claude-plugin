@@ -21,7 +21,7 @@ claude plugin install memku-self-hosted@memku
 ```
 
 For Memku Cloud, the hosted Memku at `memku.io`, install `memku@memku` instead. This plugin was
-called `memku` up to version 0.2.0; the README says how to move an install of that version.
+called `memku` up to version 0.2.0; the full guide says how to move an install of that version.
 
 Install, configuration, signing in and troubleshooting are described in the
-[repository's README](https://github.com/stackbone/memku-claude-plugin#readme).
+[full guide](https://github.com/stackbone/memku-claude-plugin/blob/main/docs/guide.md).

@@ -24,7 +24,7 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
   keys are what people's installs and saved values are recorded under. Change `displayName`,
   never `name`. The one exception was taken on 2026-11-30, while almost nobody had installed
   anything: the plugin then called `memku` (self-hosted, 0.2.0) became `memku-self-hosted`, and
-  `memku` became the Memku Cloud plugin (1.0.0). The README tells those who installed the old
+  `memku` became the Memku Cloud plugin (1.0.0). The guide (`docs/guide.md`) tells those who installed the old
   `memku` how to move. Do not repeat it: a new variant gets a new name.
 - **Bump `version`** in a plugin's `plugin.json` in every change that should reach people who
   installed it; with the version unchanged, `claude plugin update` keeps their old copy.
