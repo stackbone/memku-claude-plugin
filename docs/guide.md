@@ -210,8 +210,12 @@ reading and writing (the default), and administration on top of writing.
 | The connection allows    | Tools                                                                                                                                                                                                                                                |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Read (`mcp:read`)        | `whoami`, `list_spaces`, `search`, `brief`, `fetch`, `build_context`, `list_notes`, `list_recent_activity`, `list_note_revisions`, `read_note_revision`, `list_statements`, `statement_history`, `list_tasks`, `list_files`, `get_file_download_url` |
-| Write (`mcp:write`)      | `write_note`, `edit_note`, `remember`, `move_note`, `delete_note`, `upload_file`                                                                                                                                                                     |
+| Write (`mcp:write`)      | `write_note`, `edit_note`, `remember`, `move_note`, `delete_note`, `upload_file`, `send_transcript`                                                                                                                                                  |
 | Administer (`mcp:admin`) | `create_space`, `update_space`, `delete_space`, `list_space_grants`, `grant_space`, `revoke_space_grant`, `rename_file`, `delete_file`                                                                                                               |
+
+`send_transcript` keeps a meeting's transcript: it takes the whole text, one meeting per call,
+with the notetaker's id for the meeting as externalId, and Memku keeps the text as the original of
+a new meeting note and writes its summary. A self-hosted installation has it from Memku 0.5.1.
 
 Every tool names the space it acts on, and every call is checked again on the server. In Claude
 Code a tool's full name is `mcp__plugin_memku_memku__<tool>` with Memku Cloud and
@@ -221,8 +225,9 @@ Code a tool's full name is `mcp__plugin_memku_memku__<tool>` with Memku Cloud an
 
 `memku-notes` (`/memku:memku-notes` or `/memku-self-hosted:memku-notes`) says how to write a Memku note and which tool to use for
 what: `remember` for one decision or fact, `edit_note` to add or change part of a note,
-`write_note` to start or replace one. Claude loads it on its own before writing a note. Its text
-is the one Memku itself publishes, copied here unchanged.
+`write_note` to start or replace one, `send_transcript` to keep a meeting's transcript. Claude
+loads it on its own before writing a note. Its text is the one Memku itself publishes, copied here
+unchanged.
 
 ## Both plugins together
 
