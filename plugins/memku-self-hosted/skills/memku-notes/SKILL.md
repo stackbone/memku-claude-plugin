@@ -11,6 +11,7 @@ description: How to write a Memku note (Markdown with frontmatter, observations,
 - To add a paragraph, a list or a section: `edit_note` with append (at the end) or prepend (after the frontmatter). No checksum needed: it lands on the note as it is now.
 - To change part of a note: `edit_note` with find_replace or replace_section, passing the checksum `fetch` gave you (metadata.checksum).
 - To start a note, or to replace one whole: `write_note`; replacing needs the checksum read.
+- To keep a meeting's transcript: `send_transcript`, with the whole text, one meeting per call, and the notetaker's id for the meeting as externalId. Memku keeps the text as the original of a new meeting note and writes its summary; the same externalId again changes nothing. Never paste a transcript into a note with `write_note`.
 - Before making a note, look for the one it belongs in with `brief` or `search`: one note per subject, with its decisions as observations, is easier to find than many small ones.
 - If a change is refused because the note changed, fetch it again and redo the change on that version.
 
