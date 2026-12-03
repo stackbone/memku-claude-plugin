@@ -1,7 +1,7 @@
 {
   "name": "memku-self-hosted",
   "displayName": "Memku (self-hosted)",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Connects Claude to a Memku installation you or your company run (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You enter its address, then sign in with your Memku account or give an API key.",
   "author": {
     "name": "Stackbone",

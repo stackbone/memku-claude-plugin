@@ -217,6 +217,12 @@ reading and writing (the default), and administration on top of writing.
 with the notetaker's id for the meeting as externalId, and Memku keeps the text as the original of
 a new meeting note and writes its summary. A self-hosted installation has it from Memku 0.5.1.
 
+`write_note`, `remember` and `edit_note` answer `toLink` when they changed the note: at most five
+notes of its space it may relate to and does not link yet, each with why. They are candidates,
+not relations. `fetch` and `build_context` also show the relations the model suggested
+(`suggested`), where a chat model is configured; they are not written in any note until someone
+writes them. A self-hosted installation has both from Memku 0.6.0.
+
 Every tool names the space it acts on, and every call is checked again on the server. In Claude
 Code a tool's full name is `mcp__plugin_memku_memku__<tool>` with Memku Cloud and
 `mcp__plugin_memku-self-hosted_memku__<tool>` with the self-hosted plugin; use that form in permission rules.
@@ -225,8 +231,10 @@ Code a tool's full name is `mcp__plugin_memku_memku__<tool>` with Memku Cloud an
 
 `memku-notes` (`/memku:memku-notes` or `/memku-self-hosted:memku-notes`) says how to write a Memku note and which tool to use for
 what: `remember` for one decision or fact, `edit_note` to add or change part of a note,
-`write_note` to start or replace one, `send_transcript` to keep a meeting's transcript. Claude
-loads it on its own before writing a note. Its text is the one Memku itself publishes, copied here
+`write_note` to start or replace one, `send_transcript` to keep a meeting's transcript. It also
+tells Claude to link the note it writes to the notes it found, to name people, projects and
+topics that have a note with a link to it, and to add the `toLink` candidates and the suggested
+relations it agrees with. Claude loads it on its own before writing a note. Its text is the one Memku itself publishes, copied here
 unchanged.
 
 ## Both plugins together

@@ -15,6 +15,13 @@ description: How to write a Memku note (Markdown with frontmatter, observations,
 - Before making a note, look for the one it belongs in with `brief` or `search`: one note per subject, with its decisions as observations, is easier to find than many small ones.
 - If a change is refused because the note changed, fetch it again and redo the change on that version.
 
+## Links
+
+- Before writing, look with `brief` or `search` for the notes it relates to, and link the note you write to them: a relation line such as `- implements [[Sales strategy]]`, or a [[link]] in the sentence that mentions one.
+- Name the people, projects, teams, products and topics that have a note with a link to that note, such as [[Ana García]]: the knowledge index then connects what every note says about them.
+- `write_note`, `remember` and `edit_note` may answer toLink: notes of the same space the note may relate to and does not link yet, each with why. They are candidates, not relations: add the ones that fit with `edit_note` append, which needs no checksum, before you move on.
+- `fetch` and `build_context` show relations the model suggested (suggested). They are the model's, not written in any note: if you agree, write the relation yourself with `edit_note`.
+
 ## The format
 
 A note is Markdown with a little structure. Optional YAML frontmatter comes first:
