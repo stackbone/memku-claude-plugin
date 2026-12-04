@@ -41,6 +41,12 @@ Then start Claude Code, run `/mcp`, pick Memku and sign in.
 Open **Settings > Connectors > Add custom connector** and paste `https://mcp.memku.io/mcp`
 (self-hosted: `https://memku.example.com/api/mcp`).
 
+### Grok, ChatGPT, Cursor and Codex
+
+Add Memku as a custom connector or MCP server with the same address, and sign in. The
+[full guide](docs/guide.md#other-assistants) has the steps for Grok Bot, grok.com and ChatGPT,
+and the plugin for Cursor and Codex.
+
 ## More
 
 The [full guide](docs/guide.md) covers API keys, several organizations, the list of tools,
