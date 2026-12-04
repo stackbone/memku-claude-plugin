@@ -19,6 +19,10 @@ claude plugin marketplace add stackbone/memku-claude-plugin
 claude plugin install memku@memku
 ```
 
+The same directory holds a portable package of this plugin (`plugin.json` and `mcp.json`, in the
+[Agent Plugins](https://agent-plugins.org) format) for Cursor, Grok Build and other agents that read
+it; it shares the skills.
+
 For a Memku installation you run yourself, install `memku-self-hosted@memku` instead. Install, signing in,
 more than one organization and troubleshooting are described in the
 [full guide](https://github.com/stackbone/memku-claude-plugin/blob/main/docs/guide.md).
