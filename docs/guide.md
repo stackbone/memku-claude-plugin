@@ -210,12 +210,32 @@ reading and writing (the default), and administration on top of writing.
 | The connection allows    | Tools                                                                                                                                                                                                                                                |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Read (`mcp:read`)        | `whoami`, `list_spaces`, `search`, `brief`, `fetch`, `build_context`, `list_notes`, `list_recent_activity`, `list_note_revisions`, `read_note_revision`, `list_statements`, `statement_history`, `list_tasks`, `list_files`, `get_file_download_url` |
-| Write (`mcp:write`)      | `write_note`, `edit_note`, `remember`, `move_note`, `delete_note`, `upload_file`, `send_transcript`                                                                                                                                                  |
+| Write (`mcp:write`)      | `write_note`, `edit_note`, `remember`, `move_note`, `delete_note`, `upload_file`, `send_transcript`, `send_email_thread`, `send_chat_day`                                                                                                            |
 | Administer (`mcp:admin`) | `create_space`, `update_space`, `delete_space`, `list_space_grants`, `grant_space`, `revoke_space_grant`, `rename_file`, `delete_file`                                                                                                               |
 
 `send_transcript` keeps a meeting's transcript: it takes the whole text, one meeting per call,
 with the notetaker's id for the meeting as externalId, and Memku keeps the text as the original of
 a new meeting note and writes its summary. A self-hosted installation has it from Memku 0.5.1.
+
+`send_email_thread` and `send_chat_day` keep what people wrote to each other, for a routine or
+when the person asks to keep an email thread or a day of a chat channel. `send_email_thread` takes
+one thread per call: its mailbox, the mail service's threadId, the subject, the participants and
+the messages. `send_chat_day` takes one channel's messages of one day per call: the service, the
+workspace's and the channel's stable ids, the day and its time zone, the participants and the
+messages (a direct or group conversation counts as a channel). Each message is its id at the
+service, when it was sent, the sender's display name and its text as plain text, without
+attachments, quoted earlier messages or signatures; messages from bots are left out. They take no
+space: the note always goes to the person's personal space. A thread is one note, and a channel's
+day is one note; a later call for the same thread or day adds only the messages the note does not
+hold yet, told by their ids, so sending one again is safe. A call that is too long is refused:
+send the same messages over several calls, oldest first. Memku writes the note's summary, and the
+messages, kept as its original, are found by `search`. Never write emails or chat messages into a
+note with `write_note`. A self-hosted installation has both with the next Memku release.
+
+These notes are kept by Memku: `write_note`, `edit_note`, `remember` and `move_note` are refused
+on them (`NOTE_LOCKED`), and only `delete_note` works. When a change is refused this way, Claude
+should not retry it, and should tell the person the note is kept by Memku from the messages sent
+to it; it changes when more of them are sent.
 
 `write_note`, `remember` and `edit_note` answer `toLink` when they changed the note: at most five
 notes of its space it may relate to and does not link yet, each with why. They are candidates,
@@ -231,7 +251,8 @@ Code a tool's full name is `mcp__plugin_memku_memku__<tool>` with Memku Cloud an
 
 `memku-notes` (`/memku:memku-notes` or `/memku-self-hosted:memku-notes`) says how to write a Memku note and which tool to use for
 what: `remember` for one decision or fact, `edit_note` to add or change part of a note,
-`write_note` to start or replace one, `send_transcript` to keep a meeting's transcript. It also
+`write_note` to start or replace one, `send_transcript` to keep a meeting's transcript,
+`send_email_thread` and `send_chat_day` to keep an email thread or a chat channel's day. It also
 tells Claude to link the note it writes to the notes it found, to name people, projects and
 topics that have a note with a link to it, and to add the `toLink` candidates and the suggested
 relations it agrees with. Claude loads it on its own before writing a note. Its text is the one Memku itself publishes, copied here
