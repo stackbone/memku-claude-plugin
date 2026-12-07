@@ -230,7 +230,7 @@ day is one note; a later call for the same thread or day adds only the messages 
 hold yet, told by their ids, so sending one again is safe. A call that is too long is refused:
 send the same messages over several calls, oldest first. Memku writes the note's summary, and the
 messages, kept as its original, are found by `search`. Never write emails or chat messages into a
-note with `write_note`. A self-hosted installation has both with the next Memku release.
+note with `write_note`. A self-hosted installation has both from Memku 0.10.0.
 
 These notes are kept by Memku: `write_note`, `edit_note`, `remember` and `move_note` are refused
 on them (`NOTE_LOCKED`), and only `delete_note` works. When a change is refused this way, Claude
