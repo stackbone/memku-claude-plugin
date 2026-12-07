@@ -17,14 +17,14 @@
     "auto_search": {
       "type": "boolean",
       "title": "Search Memku with every prompt",
-      "description": "Off by default. When on, words of each prompt you send are searched in this repository's Memku space, and up to 5 matching notes are added to the conversation. A best-effort filter skips prompts that name a secret and leaves out words that look like one, but it cannot recognise every secret (a passphrase or seed words are ordinary words). Text inside <private>…</private> is never searched.",
+      "description": "Off by default. When on, words of each prompt you send are sent to your Memku installation as a search in this repository's Memku space, and up to 5 matching notes are added to the conversation. A best-effort filter skips prompts that name a secret and leaves out words that look like one, but it cannot recognise every secret (a passphrase or seed words are ordinary words). Text inside <private>…</private> is never searched.",
       "default": false,
       "required": false
     },
     "session_notes": {
       "type": "boolean",
       "title": "Keep coding sessions as notes",
-      "description": "On by default. In a repository with a Memku space chosen (/memku:setup), each coding session is kept as one note of your personal space, growing at each compaction and at the end: your prompts, Claude's answers and the names of the tools it used with the files they touched, never a tool's output. Text inside <private>…</private> is dropped before anything is stored. In Memku Cloud each part's summary uses your organization's credits. Off here, or /memku:status session-notes off, turns it off; an off from either wins.",
+      "description": "On by default. In a repository with a Memku space chosen (/memku:setup), each coding session is sent to your Memku installation and kept as one note of your personal space, growing at each compaction and at the end: your prompts, Claude's answers and the names of the tools it used with the files they touched, never a tool's output. Text inside <private>…</private> is dropped before anything is stored. In Memku Cloud each part's summary uses your organization's credits. Off here, or /memku:status session-notes off, turns it off; an off from either wins.",
       "default": true,
       "required": false
     }
