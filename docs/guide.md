@@ -81,6 +81,29 @@ plugin is in Anthropic's directory:
 Memku's server also publishes the `memku-notes` skill to its clients as the resource
 `skill://memku-notes/SKILL.md`, so a connector gets the same guidance without the plugin.
 
+#### Project instructions
+
+The plugin's skill does not run in these chats, so whether Claude looks in Memku or saves to it
+is up to Claude. To make it the habit, create a **Project** in claude.ai (Claude Desktop shows
+the same Projects) and paste this into its **Project instructions**; every chat in the Project
+follows it. To apply it to all your chats instead, paste it into your personal instructions for
+Claude in **Settings**.
+
+```text
+Memku, connected here as a connector, is my organization's shared memory. In every chat:
+
+- At the start, read my Me note (memory://me/me) with fetch, if there is one, and follow it.
+- When I bring up a topic the organization may know about (a project, a customer, a person,
+  a decision, a meeting), call brief or search in Memku before answering from memory.
+- When an answer uses a note, cite it by the url Memku gives for it.
+- When I say something I will want again (a decision, a preference, a fact about my work),
+  save it without being asked to my personal space (me) with remember, and say in one line
+  what you saved and where. Never save the conversation itself.
+- Write to any other space only when I ask.
+- When you write a note, link it to the related notes brief or search found, and to the notes
+  of the people, projects and topics it names.
+```
+
 ## Self-hosted Memku
 
 The `memku-self-hosted` plugin is for a Memku installation you or your company run. You need its address, the
@@ -197,6 +220,9 @@ certificate, and reach `/api/mcp`, `/api/auth/*` and `/.well-known/oauth-*` with
 authentication in front. `localhost` does not work there. Memku's server also publishes the
 `memku-notes` skill to its clients as the resource `skill://memku-notes/SKILL.md`, so a
 connector gets the same guidance without the plugin.
+
+To have Claude look in Memku and save to it in every chat, paste the
+[Project instructions](#project-instructions) into a Project, as for Memku Cloud.
 
 ## What the plugins give
 
