@@ -1,15 +1,25 @@
 # Memku for Claude: full guide
 
 Everything the [README](../README.md) leaves out: every install option, signing in, API keys,
-several organizations, the tool list and troubleshooting.
+several organizations, the tool list, the skills, the hooks and troubleshooting.
 
 [Memku](https://github.com/stackbone/memku) is open source company memory for people and AI agents:
 Markdown notes with observations and relations, search, and a remote MCP server. This repository
 is the Claude marketplace for it. Installing one of its plugins gives Claude:
 
 - **The connection to Memku**. No manual `claude mcp add`.
-- **The `memku-notes` skill**, which teaches Claude Memku's note format (frontmatter,
-  observations, relations, links) and which tool to use to record or change a note.
+- **Memku's skills**: `memku-notes`, which teaches Claude Memku's note format (frontmatter,
+  observations, relations, links) and which tool to use to record or change a note, and the
+  skills for a brief, a decision, a checkpoint, a session's learnings, the Me note interview and
+  notes about a repository (see [The skills](#the-skills)).
+- **Hooks for Claude Code** (from plugin version 1.1.0, with Memku 0.10.0 or later): a session
+  starts with who you are and what is open in the repository's space, each coding session is
+  kept as one note of your personal space, and, if you turn it on, each prompt searches the
+  repository's space. See [Hooks](#hooks).
+
+Plugin version 1.1.0 needs **Memku 0.10.0 or later**: the hooks and the skills it carries are
+taken from that release. The connection and the `memku-notes` skill also work with earlier
+versions; the hooks are not supported there.
 
 There are two plugins. Install the one for where your Memku is:
 
@@ -247,16 +257,127 @@ Every tool names the space it acts on, and every call is checked again on the se
 Code a tool's full name is `mcp__plugin_memku_memku__<tool>` with Memku Cloud and
 `mcp__plugin_memku-self-hosted_memku__<tool>` with the self-hosted plugin; use that form in permission rules.
 
-### The skill
+### The skills
 
-`memku-notes` (`/memku:memku-notes` or `/memku-self-hosted:memku-notes`) says how to write a Memku note and which tool to use for
-what: `remember` for one decision or fact, `edit_note` to add or change part of a note,
-`write_note` to start or replace one, `send_transcript` to keep a meeting's transcript,
-`send_email_thread` and `send_chat_day` to keep an email thread or a chat channel's day. It also
-tells Claude to link the note it writes to the notes it found, to name people, projects and
-topics that have a note with a link to it, and to add the `toLink` candidates and the suggested
-relations it agrees with. Claude loads it on its own before writing a note. Its text is the one Memku itself publishes, copied here
-unchanged.
+Every skill's text is the one Memku itself publishes (its MCP prompts and the `memku-notes`
+resource), copied here unchanged, and both plugins carry the same copies. Claude loads each one
+on its own when the request fits; you can also call it by name, as `/memku:<skill>` or
+`/memku-self-hosted:<skill>`.
+
+| Skill                    | What it does                                                                                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `memku-notes`            | How to write a Memku note and which tool to use for what; Claude reads it before writing a note                                                     |
+| `memku-interview-me`     | Interviews you with about eight short questions, one at a time, and writes your answers to your Me note (`memory://me/me`)                          |
+| `memku-checkpoint`       | Saves where the current piece of work stands (decided, in progress, next, open questions) to one note, by default in your personal space            |
+| `memku-index-repository` | Reads the repository Claude is working in and writes a few linked notes about it (what it is, layout, how to run and test it) to the space you name |
+| `memku-brief`            | Briefs you on what the organization's notes say about a topic, citing each note                                                                     |
+| `memku-record-decision`  | Records a decision as one observation on the note it belongs in                                                                                     |
+| `memku-close-session`    | Saves the decisions, facts, open questions and follow-ups of the conversation worth keeping                                                         |
+
+`interview-me`, `checkpoint` and `index-repository` come with Memku 0.10.0; the Me note the
+interview fills exists from that version too.
+
+`memku-notes` says how to write a Memku note and which tool to use for what: `remember` for one
+decision or fact, `edit_note` to add or change part of a note, `write_note` to start or replace
+one, `send_transcript` to keep a meeting's transcript, `send_email_thread` and `send_chat_day` to
+keep an email thread or a chat channel's day. It also tells Claude when to look in Memku, to read
+your Me note, to save unasked only to your personal space, to link the note it writes to the notes
+it found, and to add the `toLink` candidates and the suggested relations it agrees with.
+
+## Hooks
+
+From plugin version 1.1.0, both plugins carry hooks for Claude Code. They need **Memku 0.10.0 or
+later** and **Node 22 or later** on your `PATH`: every hook runs the Memku CLI's commands for
+people, which the plugin carries as one file (`agent/memku-agent.mjs`, built from the Memku
+release named in its first line, Apache-2.0, with the licenses of what it holds in
+`agent/memku-agent.licenses.txt`). The hooks run in Claude Code only (the terminal, the IDE
+extensions and the desktop app's Code tab).
+
+Every hook fails open: without a space chosen for the repository, without a sign-in, in a
+subagent, on any error or past its deadline it prints nothing and Claude Code goes on. Why a hook
+did nothing is kept in `hook.log` in the Memku CLI's settings folder, and `/memku:status` shows
+the last run of each.
+
+### Set up
+
+Run `/memku:setup` (or `/memku-self-hosted:setup`) in a session in the repository. It:
+
+1. Checks Node.
+2. Signs the hooks in with the Memku CLI's browser sign-in, once per machine: your browser opens
+   your Memku, where you sign in and allow reading and writing. With Memku Cloud the hooks sign
+   in at **your organization's own address**, the one your browser shows when you open Memku,
+   not at `https://mcp.memku.io/mcp`: `/memku:setup` asks for it. With the self-hosted plugin they
+   use the address you entered at install. The sign-in is kept in the CLI's `credentials.json`
+   (mode 600) in `~/.config/memku` on Linux, `~/Library/Application Support/memku` on macOS or
+   `%APPDATA%\memku` on Windows, and is shared by every repository on the machine. It is separate
+   from the MCP connection's sign-in in `/mcp`.
+3. Asks which of your spaces the repository belongs to and keeps your answer in the same folder
+   (`projects.json`), keyed by the repository's remote, so other clones and worktrees of it find
+   it. Nothing is written to the repository, and a repository never chooses its own space.
+
+With the self-hosted plugin and an **API key** entered at install, the hooks use that key, sent
+only to the address entered with it, and need no sign-in; `/memku-self-hosted:setup` still asks
+for the space (it signs in to read your spaces, or tells you how to store the key for the CLI
+yourself).
+
+`/memku:status` (or `/memku-self-hosted:status`) shows where the hooks are signed in, the
+repository's space, the person, whether session notes and automatic search are on and why, and
+the last session start, prompt search and session capture. `/memku:status session-notes off`,
+`auto-search on` and the like change the CLI's own switches; `project clear` forgets the
+repository's space.
+
+### What each hook does
+
+| Claude Code event       | What happens                                                                                                                                                                                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Session start           | Adds, as reference data, who you are (name, organization, the start of your Me note) and what is open in the repository's space: current decisions, action items by due date and open questions, with their addresses, at most 6,000 characters. A line tells you its size |
+| Prompt (off by default) | With automatic search on, searches the repository's space with the words of your prompt and adds at most 5 notes (3,000 characters), each once per session. A line tells you how many and their size                                                                       |
+| Compaction, session end | Hands the session's new turns to a background upload that adds them as a part of the session's note. Prints nothing                                                                                                                                                        |
+
+### Session notes
+
+**On by default** wherever the repository has a space chosen and you are signed in. Each coding
+session is kept as **one note of your personal space**, under `Sessions/<repository>/`
+(`type: session`), which only you read; it grows by a part at each compaction and when the session
+ends, and each part of at least 2,000 characters gets its own summary. Sharing it with a team is
+a separate step of yours.
+
+- **What is sent:** your prompts, Claude's answers, and the names of the tools it used with the
+  files they touched. Never a tool's output, thinking, images, system reminders, slash commands
+  or subagents' work. A first part with fewer than 3 prompts keeps nothing.
+- **`<private>…</private>`:** text you write inside such a block is dropped by the installation
+  before anything is stored, indexed, sent to a model or logged. A block left open runs to the end
+  of its part.
+- **Secrets:** what looks like a secret (keys, tokens, passwords in URLs, values assigned to a
+  name that says secret, password, token or key) is redacted before upload, best effort: a secret
+  of no known shape written as ordinary words is not caught.
+- **Not captured:** subagents, headless and unattended runs (`claude -p`, the SDKs, GitHub
+  Actions).
+- **Cost:** your installation's chat model summarises each part; in Memku Cloud each part's
+  summary uses your organization's credits.
+- **Off:** set the plugin's **Keep coding sessions as notes** option (`session_notes`) to off
+  with `/plugin configure memku@memku`, or run `/memku:status session-notes off`. An off from
+  either wins. Turns of a session captured while it is off are skipped, never sent later.
+
+### Automatic search
+
+**Off by default.** Turn it on with the plugin's **Search Memku with every prompt** option
+(`auto_search`), with `/plugin configure memku@memku`, or with `/memku:status auto-search on`.
+On, the words of each prompt you send go to your Memku installation as a search of the
+repository's space. Text inside `<private>…</private>` is never searched.
+
+Its secret filter is **best effort, not a guarantee**: it skips a prompt that names a secret
+(password, token, API key, credentials, seed phrase and the like) and leaves out words that look
+like one (anything with digits, assignments, paths, long or mixed-case strings, code blocks), but
+it cannot recognise every secret: a passphrase or seed words are ordinary words. Leave it off if
+your prompts may carry secrets that look like plain words.
+
+### Options
+
+| Option          | Title in `/plugin configure`   | Default | Effect                                              |
+| --------------- | ------------------------------ | ------- | --------------------------------------------------- |
+| `auto_search`   | Search Memku with every prompt | off     | Searches the repository's space with every prompt   |
+| `session_notes` | Keep coding sessions as notes  | on      | Off stops session notes, whatever the CLI's setting |
 
 ## Both plugins together
 
@@ -265,7 +386,13 @@ a self-hosted installation. Each plugin has its own server (`plugin:memku:memku`
 `plugin:memku-self-hosted:memku`) at its own address, each with its own sign-in, so neither hides the other:
 Claude Code only merges servers that share an address. Each also carries a copy of the
 `memku-notes` skill (`/memku:memku-notes` and `/memku-self-hosted:memku-notes`); the two copies are
-identical.
+identical, as are the other skills.
+
+Both also carry the [hooks](#hooks), and Claude Code runs each plugin's: with both installed, a
+session starts with Memku's context twice. The hooks share one set of CLI settings (the sign-ins,
+the repository's space and the capture state), so a session is still kept as one note, but you
+may prefer to keep only one of the two plugins enabled per machine
+(`claude plugin disable memku@memku`).
 
 ## Update
 
@@ -287,8 +414,19 @@ Removing the marketplace also uninstalls its plugins. To end the sign-in itself,
 authentication** on the server in `/mcp` before uninstalling, and revoke the connection (or
 delete the API key) in Memku.
 
+The hooks' own sign-in and the spaces chosen for your repositories stay in the Memku CLI's
+settings folder (see [Set up](#set-up)) after uninstalling: revoke that connection in Memku, and
+delete `credentials.json` and `projects.json` there.
+
 ## Troubleshooting
 
+- **No Memku line when a session starts**: run `/memku:status`. It says whether the repository
+  has a space, whether the hooks are signed in and why the last session start printed nothing.
+  The installation must run Memku 0.10.0 or later, and `node --version` must be 22 or later.
+- **The hooks' sign-in expired or was revoked**: `/memku:status` says to sign in again; run
+  `/memku:setup`.
+- **Session notes are missing**: a first part with fewer than 3 prompts keeps nothing, and
+  headless runs and subagents are never captured. `/memku:status` shows the last capture.
 - **`memku@memku` now asks to sign in to Memku Cloud instead of reaching your installation**:
   `memku` is the Memku Cloud plugin from version 1.0.0; see
   [If you installed `memku` for your own installation](#if-you-installed-memku-for-your-own-installation).

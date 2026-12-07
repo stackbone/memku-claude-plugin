@@ -1,8 +1,8 @@
 # AGENTS.md — Memku Claude plugin
 
 The Claude plugin for [Memku](https://github.com/stackbone/memku): a marketplace with the plugins
-that connect Claude to Memku Cloud or to a self-hosted Memku installation and carry the
-`memku-notes` skill. This repository is **public**.
+that connect Claude to Memku Cloud or to a self-hosted Memku installation and carry Memku's
+skills and its Claude Code hooks. This repository is **public**.
 
 ## Rules
 
@@ -16,6 +16,12 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
   (`packages/mcp/src/skills.ts`) and must stay byte-identical to it: never edit those files.
   Change the text in the product, then regenerate here (see Commands). Every plugin carries the
   same copy.
+- **The hooks' program is generated too.** `plugins/*/agent/memku-agent.mjs` and its
+  `memku-agent.licenses.txt` are the Memku CLI's person-only bundle, built from a released product
+  version by `scripts/sync-agent.mjs` and byte-identical to that build: never edit them. The
+  hooks hold no logic of their own; `agent/hooks.json` only runs `memku hook <event> --harness
+claude` from that bundle, and the `setup` and `status` commands only run its commands. A new
+  product release is synced by running the script with its tag.
 - **Never configure an `Authorization` header.** Claude Code never falls back to the OAuth
   sign-in once a server configures one, and it sends it even when the value behind it is empty.
   The optional API key goes in `x-api-key`, which Memku reads and Claude Code does not treat as
@@ -28,9 +34,12 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
   `memku` how to move. Do not repeat it: a new variant gets a new name.
 - **Bump `version`** in a plugin's `plugin.json` in every change that should reach people who
   installed it; with the version unchanged, `claude plugin update` keeps their old copy.
-- **Only what Claude needs**: the MCP connection and the skills. No hooks, commands, agents or
-  `bin/` unless asked for (a top-level `bin/` also stops claude.ai and Cowork from installing a
-  plugin).
+- **Only what Claude needs**: the MCP connection, the skills, and the hooks with their `setup`
+  and `status` commands. Everything the hooks need lives in `plugins/<name>/agent/`, declared by
+  the manifest's `hooks` and `commands` fields, so a package for a directory that refuses hooks
+  leaves out that one directory. No agents, other commands or `bin/` unless asked for (a
+  top-level `bin/` also stops claude.ai and Cowork from installing a plugin, and a `hooks/`
+  directory at a plugin's root would be picked up without the manifest).
 - Every commit is signed off (`git commit -s`). Never `git push`; commit only when asked.
 - Check plugin behaviour against the current documentation at
   <https://code.claude.com/docs/en/plugins/manifest-reference.md>, not from memory, and with the
@@ -43,7 +52,9 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
 plugins/memku/                    Memku Cloud: fixed address https://mcp.memku.io/mcp, OAuth sign-in only
 plugins/memku-self-hosted/        Self-hosted: asks for the address and an optional API key; OAuth sign-in without one
 plugins/<name>/skills/            Generated, see above
+plugins/<name>/agent/             The hooks (hooks.json), the setup and status commands, and the generated CLI bundle
 scripts/sync-skill.mjs            Renders the skills from a Memku checkout, or checks them
+scripts/sync-agent.mjs            Builds the CLI bundle from a Memku release tag into every plugin, or checks it
 ```
 
 A new variant, such as another fixed address, is a new directory under
@@ -53,15 +64,21 @@ manifest.
 
 ## Commands
 
-| Command                                                | What it does                                             |
-| ------------------------------------------------------ | -------------------------------------------------------- |
-| `claude plugin validate --strict .`                    | Validates the marketplace and every plugin's manifest    |
-| `claude plugin validate --strict ./plugins/<name>`     | Validates one plugin, with the directory's checks listed |
-| `node scripts/sync-skill.mjs <memku checkout>`         | Regenerates the skills from the product                  |
-| `node scripts/sync-skill.mjs <memku checkout> --check` | Fails when a skill here differs from the product         |
+| Command                                                      | What it does                                                     |
+| ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| `claude plugin validate --strict .`                          | Validates the marketplace and every plugin's manifest            |
+| `claude plugin validate --strict ./plugins/<name>`           | Validates one plugin, with the directory's checks listed         |
+| `node scripts/sync-skill.mjs <memku checkout>`               | Regenerates the skills from the product                          |
+| `node scripts/sync-skill.mjs <memku checkout> --check`       | Fails when a skill here differs from the product                 |
+| `node scripts/sync-agent.mjs <memku checkout> <tag>`         | Builds the CLI bundle of a release (`v0.10.0`) into every plugin |
+| `node scripts/sync-agent.mjs <memku checkout> <tag> --check` | Fails when a bundle here differs from that release's build       |
 
-The sync script needs Node 22.18 or later and only reads the checkout. Run the check, and both
-validations, before every commit.
+Both sync scripts follow one released product version: render the skills from a checkout of the
+same tag the bundle is built from, and say in `docs/guide.md` which Memku version the plugin
+needs. The skill script needs Node 22.18 or later and only reads the checkout. The bundle script
+needs git and pnpm (the version the product names), clones the tag from the checkout into a
+temporary directory and builds there, so the checkout is only read too; the build is
+reproducible. Run both checks, and both validations, before every commit.
 
 To try a change without touching your own Claude Code settings, use a throwaway configuration
 directory:
@@ -74,3 +91,7 @@ claude plugin install memku-self-hosted@memku --config memku_url=https://memku.e
 claude plugin configure memku-self-hosted@memku
 claude mcp list
 ```
+
+The hooks keep their sign-in and settings in the Memku CLI's folder; point `XDG_CONFIG_HOME` at a
+throwaway directory too (Linux) to try them without touching yours, and look at `hook.log` there
+for what each hook did.

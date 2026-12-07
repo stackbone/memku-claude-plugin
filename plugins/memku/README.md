@@ -12,7 +12,15 @@ The plugin asks nothing at install: it reaches `https://mcp.memku.io/mcp`. You t
 your Memku account from `/mcp` and, on the consent screen, choose the organization the
 connection reaches and what it may do. One connection reaches one organization. Sign-in is the
 only way in: Memku Cloud refuses API keys at this address, so the plugin offers none. The plugin
-also brings the `memku-notes` skill, the same text Memku publishes.
+also brings Memku's skills (`memku-notes`, the Me note interview, checkpoints, notes about a
+repository and more), the same text Memku publishes.
+
+In Claude Code it also carries hooks, for Memku 0.10.0 or later, which run the Memku CLI it
+bundles (Node 22 or later). After `/memku:setup` signs them in at your organization's own address
+and you choose the repository's space, each session starts with who you are and what is open in
+that space, and each coding session is kept as one note of your personal space (on by default,
+off with the `session_notes` option). The `auto_search` option, off by default, searches the space
+with every prompt; its secret filter is best effort.
 
 ```bash
 claude plugin marketplace add stackbone/memku-claude-plugin
