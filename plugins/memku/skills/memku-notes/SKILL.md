@@ -5,6 +5,12 @@ description: How to write a Memku note (Markdown with frontmatter, observations,
 
 # Writing Memku notes
 
+## When
+
+- When the person opens a topic the organization may know about, look in Memku (`brief`, or `search`) before answering from memory.
+- At the start of a conversation, or when how to address the person matters, read their Me note (memory://me/me) if they have one.
+- Without being asked, save only in the person's personal space (`me`), with `remember`: one thing they will want again (a decision, a preference, a fact about their work), never the conversation. Tell them in one line what was saved and where. In any other space, write only when the person asks.
+
 ## Which tool
 
 - To keep one decision, fact, idea, risk or question: `remember`. It adds the observation to the note it names (by address, id, or title or path with spaceId), at the end, and makes the note when there is none. It needs no checksum.
@@ -12,6 +18,7 @@ description: How to write a Memku note (Markdown with frontmatter, observations,
 - To change part of a note: `edit_note` with find_replace or replace_section, passing the checksum `fetch` gave you (metadata.checksum).
 - To start a note, or to replace one whole: `write_note`; replacing needs the checksum read.
 - To keep a meeting's transcript: `send_transcript`, with the whole text, one meeting per call, and the notetaker's id for the meeting as externalId. Memku keeps the text as the original of a new meeting note and writes its summary; the same externalId again changes nothing. Never paste a transcript into a note with `write_note`.
+- To keep an email thread or a chat channel's messages of a day: `send_email_thread` (one thread per call) or `send_chat_day` (one channel and day per call), always into the personal space. A later call adds only the messages the note does not hold, told by their ids, so sending one again is safe. These notes are written only by Memku: never edit them, and never paste messages into a note with `write_note`. If an edit of one is refused as kept by Memku, do not retry it: tell the person that Memku keeps that note and updates it from what their routine sends.
 - Before making a note, look for the one it belongs in with `brief` or `search`: one note per subject, with its decisions as observations, is easier to find than many small ones.
 - If a change is refused because the note changed, fetch it again and redo the change on that version.
 

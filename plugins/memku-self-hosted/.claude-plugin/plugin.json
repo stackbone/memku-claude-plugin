@@ -1,7 +1,7 @@
 {
   "name": "memku-self-hosted",
   "displayName": "Memku (self-hosted)",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "Connects Claude to a Memku installation you or your company run (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You enter its address, then sign in with your Memku account or give an API key.",
   "author": {
     "name": "Stackbone",
@@ -25,6 +25,20 @@
       "description": "Optional. An API key created in Memku, starting with memku_, for a connection without a sign-in. Leave it empty to sign in with your Memku account. It is kept in your system's secure storage and sent only to the address above.",
       "required": false,
       "sensitive": true
+    },
+    "auto_search": {
+      "type": "boolean",
+      "title": "Search Memku with every prompt",
+      "description": "Off by default. When on, words of each prompt you send are sent to your Memku installation as a search in this repository's Memku space, and up to 5 matching notes are added to the conversation. A best-effort filter skips prompts that name a secret and leaves out words that look like one, but it cannot recognise every secret (a passphrase or seed words are ordinary words). Text inside <private>…</private> is never searched.",
+      "default": false,
+      "required": false
+    },
+    "session_notes": {
+      "type": "boolean",
+      "title": "Keep coding sessions as notes",
+      "description": "On by default. In a repository with a Memku space chosen (/memku-self-hosted:setup), each coding session is sent to your Memku installation and kept as one note of your personal space, growing at each compaction and at the end: your prompts, Claude's answers and the names of the tools it used with the files they touched, never a tool's output. Text inside <private>…</private> is dropped before anything is stored. Your installation's chat model summarises each part. Off here, or /memku-self-hosted:status session-notes off, turns it off; an off from either wins.",
+      "default": true,
+      "required": false
     }
   },
   "mcpServers": {
@@ -35,5 +49,7 @@
         "x-api-key": "${user_config.api_key}"
       }
     }
-  }
+  },
+  "hooks": "./agent/hooks.json",
+  "commands": "./agent/commands"
 }
