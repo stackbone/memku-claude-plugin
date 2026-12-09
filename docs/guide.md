@@ -1,7 +1,8 @@
 # Memku for Claude: full guide
 
 Everything the [README](../README.md) leaves out: every install option, signing in, API keys,
-several organizations, the tool list and troubleshooting.
+several organizations, [other assistants](#other-assistants) (Grok Bot, grok.com, ChatGPT,
+Cursor and Codex), the tool list and troubleshooting.
 
 [Memku](https://github.com/stackbone/memku) is open source company memory for people and AI agents:
 Markdown notes with observations and relations, search, and a remote MCP server. This repository
@@ -223,6 +224,128 @@ connector gets the same guidance without the plugin.
 
 To have Claude look in Memku and save to it in every chat, paste the
 [Project instructions](#project-instructions) into a Project, as for Memku Cloud.
+
+## Other assistants
+
+Memku is reached the same way from any assistant that connects to a remote MCP server: by its
+address, with a Memku sign-in. Which address depends on where your Memku is:
+
+| Your Memku                                   | Address to enter                                   |
+| -------------------------------------------- | -------------------------------------------------- |
+| **Memku Cloud**                              | `https://mcp.memku.io/mcp`                         |
+| **Self-hosted**, such as `memku.example.com` | `https://memku.example.com/api/mcp`, with the path |
+
+A self-hosted installation is always connected by its own address, as a custom connector or
+server: the listings below are for Memku Cloud. The assistant's servers make the requests, so the
+installation must be public on HTTPS, as for [claude.ai](#claudeai-and-claude-desktop-1);
+`localhost` and private addresses do not work.
+
+When you sign in, choose the organization (Memku Cloud) and what the connection may do, as in
+Claude: the assistant then acts as you and reaches only the spaces you can read. A custom
+connector brings Memku's tools only; the `memku-notes` skill comes with a plugin, where the
+assistant installs one (see [Cursor, Grok Build and Codex](#cursor-grok-build-and-codex)).
+
+### Grok Bot
+
+Grok Bot (xAI's bot, in its own app, Slack and Microsoft Teams) connects Memku as a custom
+connector:
+
+1. In Grok Bot, open **Connect apps > Add a custom connector**.
+2. Choose **Remote HTTPS** and enter the address from the table above. Leave the HTTP headers and
+   the OAuth client ID and secret empty: Grok Bot registers itself with Memku.
+3. Select **Add plugin**, then sign in to Memku when asked.
+
+A connected app is account-wide: every Bot you run uses your connection.
+
+Memku is not listed yet in the marketplace at grok.com, which serves Grok Bot and Cursor; once it
+is, install it from there instead, and the `memku-notes` skill comes with it. Grok Bot's computers
+run in the United States, so notes a Bot reads are processed there.
+
+#### On a team
+
+- **The team marketplace.** A team admin chooses which plugins and MCP servers members may use, on
+  the **Plugins & MCPs** page of the team dashboard (Enterprise teams also have an MCP allow-list).
+  Add Memku there, from the marketplace once it is listed, or by importing this repository:
+  **Team marketplaces > New marketplace > Import from a repository**,
+  `https://github.com/stackbone/memku-claude-plugin`. Grok Bot cannot push a connector to members,
+  so each member then adds Memku and signs in.
+- **Connect each person, not a shared login.** A team Bot can let everyone use an app through one
+  account ("Allow Shared Logins", off by default). With Memku that account is a person: everyone in
+  the channel would read that person's personal space and every space that person may read, and
+  Memku cannot tell who in the channel asked. Leave shared logins off for Memku, so the Bot acts as
+  whoever asks, with their own connection.
+- **A shared Bot, only with an API key chosen for it.** If a channel's Bot must reach Memku with one
+  identity, give it an API key of a member chosen so that the key's spaces are the ones that channel
+  may see, created with the least it needs (read only if it does not write). Add the connector with
+  the address and an HTTP header `x-api-key` set to the key. With Memku Cloud the key is used at
+  your organization's own address, the one you open Memku at, followed by `/api/mcp`: the shared
+  address `https://mcp.memku.io/mcp` refuses API keys. Revoke the key in Memku when the channel no longer
+  needs it.
+
+Grok Bot does not show an MCP server's prompts, so Memku's prompts are not offered there.
+
+### grok.com
+
+The Grok chat app at grok.com connects Memku as a custom connector, on any Grok account:
+
+1. Open **grok.com/connectors** and select **New Connector > Custom**.
+2. Enter the address from the table above.
+3. Sign in to Memku when asked.
+
+Grok then lists Memku's tools beside its other connectors. On Grok Business and Enterprise, a team
+admin adds the connector first: in **console.x.ai**, the team, **Grok Business > Connectors >
+\+ Add Connector > Other**, with the same address (this needs the Team Read-Write permission). Each
+member then connects it on grok.com/connectors and signs in as themselves.
+
+Grok's marketplace lists Grok itself as "coming soon"; until then grok.com uses the custom
+connector.
+
+### ChatGPT
+
+ChatGPT connects Memku as a custom MCP server:
+
+1. Open **chatgpt.com/plugins**, select **+**, then **Add custom MCP server** (developer mode is not
+   needed).
+2. Enter the address from the table above.
+3. Sign in to Memku when asked. By default ChatGPT asks you to confirm each call of a tool that
+   writes.
+
+Which plans can, according to OpenAI's help:
+
+| Plan                      | With a custom MCP server |
+| ------------------------- | ------------------------ |
+| Business, Enterprise, Edu | Read and write           |
+| Pro                       | Read and fetch only      |
+| Plus, Go, Free            | Not listed by OpenAI     |
+
+Custom MCP servers work on ChatGPT on the web, not in the mobile apps. Company knowledge and deep
+research use Memku's `search` and `fetch` tools, which answer in the shape they expect.
+
+On Business, admins and owners can publish Memku to the workspace as a plugin (on Enterprise and
+Edu, members with the "Create plugins with MCPs" permission). Keep **Use dynamic tools** on for it: each
+person's connection then lists the tools that person allowed at sign-in. With a shared snapshot,
+everyone sees the tools of the connection that made it, and a member who chose read only would be
+offered write tools that Memku refuses; a tool renamed in a new Memku version also fails until an
+admin refreshes the plugin.
+
+ChatGPT does not take API keys for custom servers: every person signs in. Memku is not in OpenAI's
+plugin directory yet.
+
+### Cursor, Grok Build and Codex
+
+These coding agents install plugins, and `plugins/memku` also carries a portable package for them
+(an [Agent Plugins](https://agent-plugins.org) `plugin.json` and `mcp.json` beside the Claude
+manifest, with the same skills). It connects to Memku Cloud only; a self-hosted installation is
+added as an MCP server by its own address, in the agent's MCP settings. In Codex, for example:
+
+```bash
+codex plugin marketplace add stackbone/memku-claude-plugin
+codex plugin add memku@memku
+```
+
+Codex reads this repository's Claude marketplace and installs `memku` from it; do not install
+`memku-self-hosted` there, since Codex does not ask for its address. Cursor and Grok Build read
+`.cursor-plugin/marketplace.json`, which lists `memku` only.
 
 ## What the plugins give
 

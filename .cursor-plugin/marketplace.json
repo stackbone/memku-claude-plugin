@@ -1,0 +1,21 @@
+{
+  "name": "memku",
+  "owner": {
+    "name": "Stackbone"
+  },
+  "metadata": {
+    "description": "Memku, open source company memory for people and AI agents: the connection to Memku Cloud and the skills that teach Memku's note format."
+  },
+  "plugins": [
+    {
+      "name": "memku",
+      "source": "./plugins/memku",
+      "description": "Connects your agent to Memku Cloud at memku.io (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You sign in with your Memku account and choose the organization.",
+      "version": "1.0.4",
+      "homepage": "https://github.com/stackbone/memku-claude-plugin",
+      "license": "Apache-2.0",
+      "logo": "https://raw.githubusercontent.com/stackbone/memku-claude-plugin/main/plugins/memku/.claude-plugin/icon.png",
+      "category": "productivity"
+    }
+  ]
+}

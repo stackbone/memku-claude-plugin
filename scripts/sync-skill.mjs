@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // Renders the skills Memku publishes (packages/mcp/src/skills.ts in a product checkout) into every
-// plugin of this repository, or checks that the copies here are identical to them.
+// plugin of this repository, or checks that the copies here are identical to them. A plugin is a
+// directory under plugins/ with a Claude manifest (.claude-plugin/plugin.json), an Agent Plugins
+// manifest (plugin.json), or both; when it has both, the two share one skills/ directory, so each
+// skill is written once per directory. Every skill the product publishes is written, so a new one
+// reaches every plugin without a change here.
 //
 //   node scripts/sync-skill.mjs <path to a memku checkout>           write the skills
 //   node scripts/sync-skill.mjs <path to a memku checkout> --check   fail when they differ
@@ -69,7 +73,9 @@ async function pluginDirs() {
   const names = await readdir(root)
   const dirs = []
   for (const name of names.sort()) {
-    if (await exists(join(root, name, '.claude-plugin', 'plugin.json'))) dirs.push(join(root, name))
+    const dir = join(root, name)
+    const claude = await exists(join(dir, '.claude-plugin', 'plugin.json'))
+    if (claude || (await exists(join(dir, 'plugin.json')))) dirs.push(dir)
   }
   if (dirs.length === 0) fail(`No plugin found under ${root}.`)
   return dirs

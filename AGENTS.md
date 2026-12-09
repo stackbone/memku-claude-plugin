@@ -28,6 +28,16 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
   `memku` how to move. Do not repeat it: a new variant gets a new name.
 - **Bump `version`** in a plugin's `plugin.json` in every change that should reach people who
   installed it; with the version unchanged, `claude plugin update` keeps their old copy.
+- **One portable package, for the other assistants.** `plugins/memku` also carries an
+  [Agent Plugins](https://agent-plugins.org) package (`plugin.json` and `mcp.json` at its root,
+  the format Cursor, Grok Build and OpenAI's plugin directory read) that shares the Claude
+  plugin's `skills/`. It says what the Claude manifest beside it says: same `name`, same
+  `version` (bump both), same MCP address. It carries no hooks and no headers (OpenAI's directory
+  refuses both), and only the format's own fields; anything vendor-specific goes under
+  `extensions` (OpenAI's listing and review fields will go in `extensions["com.openai"]`). The
+  self-hosted plugin has no portable package: it needs an address asked at install.
+  `.cursor-plugin/marketplace.json` lists the portable packages for grok.com's and Cursor's
+  marketplace.
 - **Only what Claude needs**: the MCP connection and the skills. No hooks, commands, agents or
   `bin/` unless asked for (a top-level `bin/` also stops claude.ai and Cowork from installing a
   plugin).
@@ -41,27 +51,32 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
 ```
 .claude-plugin/marketplace.json   The marketplace: one entry per plugin, by relative path
 plugins/memku/                    Memku Cloud: fixed address https://mcp.memku.io/mcp, OAuth sign-in only
+plugins/memku/plugin.json         The portable package of the same plugin (Agent Plugins 1.0.0), with mcp.json
+.cursor-plugin/marketplace.json   The marketplace Cursor and Grok Build read: the portable packages only
 plugins/memku-self-hosted/        Self-hosted: asks for the address and an optional API key; OAuth sign-in without one
 plugins/<name>/skills/            Generated, see above
 scripts/sync-skill.mjs            Renders the skills from a Memku checkout, or checks them
+scripts/check-portable.mjs        Checks the portable packages and .cursor-plugin/marketplace.json
+docs/grok-marketplace-submission.md  What to paste in grok.com's plugin submission form
 ```
 
 A new variant, such as another fixed address, is a new directory under
 `plugins/` with its own `plugin.json`, plus an entry in `marketplace.json`; nothing existing
 moves. The sync script writes the skills into every directory under `plugins/` that has a
-manifest.
+manifest, Claude's or a portable one, once per directory.
 
 ## Commands
 
-| Command                                                | What it does                                             |
-| ------------------------------------------------------ | -------------------------------------------------------- |
-| `claude plugin validate --strict .`                    | Validates the marketplace and every plugin's manifest    |
-| `claude plugin validate --strict ./plugins/<name>`     | Validates one plugin, with the directory's checks listed |
-| `node scripts/sync-skill.mjs <memku checkout>`         | Regenerates the skills from the product                  |
-| `node scripts/sync-skill.mjs <memku checkout> --check` | Fails when a skill here differs from the product         |
+| Command                                                | What it does                                                           |
+| ------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `claude plugin validate --strict .`                    | Validates the marketplace and every plugin's manifest                  |
+| `claude plugin validate --strict ./plugins/<name>`     | Validates one plugin, with the directory's checks listed               |
+| `node scripts/sync-skill.mjs <memku checkout>`         | Regenerates the skills from the product                                |
+| `node scripts/sync-skill.mjs <memku checkout> --check` | Fails when a skill here differs from the product                       |
+| `node scripts/check-portable.mjs`                      | Checks the portable packages against the format and Claude's manifests |
 
-The sync script needs Node 22.18 or later and only reads the checkout. Run the check, and both
-validations, before every commit.
+The sync script needs Node 22.18 or later and only reads the checkout. Run the check, both
+validations and the portable check before every commit.
 
 To try a change without touching your own Claude Code settings, use a throwaway configuration
 directory:

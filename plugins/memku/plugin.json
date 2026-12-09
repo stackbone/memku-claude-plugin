@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "memku",
+  "version": "1.0.4",
+  "description": "Connects your AI agent to Memku Cloud at memku.io (company memory: Markdown notes, search and a knowledge graph) and teaches it Memku's note format. You sign in with your Memku account and choose the organization. A Memku installation you run yourself is connected by its own address instead.",
+  "author": {
+    "name": "Stackbone",
+    "url": "https://github.com/stackbone"
+  },
+  "homepage": "https://github.com/stackbone/memku-claude-plugin",
+  "repository": "https://github.com/stackbone/memku-claude-plugin",
+  "license": "Apache-2.0",
+  "keywords": ["memku", "memory", "notes", "knowledge-base", "mcp"]
+}
