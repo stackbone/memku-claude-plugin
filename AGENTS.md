@@ -58,6 +58,7 @@ plugins/<name>/skills/            Generated, see above
 scripts/sync-skill.mjs            Renders the skills from a Memku checkout, or checks them
 scripts/check-portable.mjs        Checks the portable packages and .cursor-plugin/marketplace.json
 docs/grok-marketplace-submission.md  What to paste in grok.com's plugin submission form
+docs/setup-prompt-variants.md        How the setup prompt should vary for ChatGPT, Codex, Cursor and Grok
 ```
 
 A new variant, such as another fixed address, is a new directory under
