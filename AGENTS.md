@@ -51,6 +51,11 @@ claude` from that bundle, and the `setup` and `status` commands only run its com
   leaves out that one directory. No agents, other commands or `bin/` unless asked for (a
   top-level `bin/` also stops claude.ai and Cowork from installing a plugin, and a `hooks/`
   directory at a plugin's root would be picked up without the manifest).
+- **Images**: every image or illustration this project needs (new pictures, or bringing an
+  existing picture or photo to the house style) is generated with the memku-art skill, which
+  calls Codex image generation (`codex` CLI signed in). Do not use another image model or service
+  and do not draw illustrations by hand in SVG or CSS. The skill is in the Memku project folder at
+  `../shared/skills/memku-art` (this repository is cloned inside it); read its SKILL.md first.
 - Every commit is signed off (`git commit -s`). Never `git push`; commit only when asked.
 - Check plugin behaviour against the current documentation at
   <https://code.claude.com/docs/en/plugins/manifest-reference.md>, not from memory, and with the
