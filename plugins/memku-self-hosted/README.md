@@ -13,7 +13,15 @@ At install the plugin asks for the address of your installation, such as
 with your Memku account from `/mcp` and choose what the connection may do. For a connection
 without a sign-in, enter an API key created in Memku when asked: it is kept in your system's
 secure storage and sent in the `x-api-key` header to that address only. The plugin also brings
-the `memku-notes` skill, the same text Memku publishes.
+Memku's skills (`memku-notes`, the Me note interview, checkpoints, notes about a repository and
+more), the same text Memku publishes.
+
+In Claude Code it also carries hooks, for Memku 0.10.0 or later, which run the Memku CLI it
+bundles (Node 22 or later). After `/memku-self-hosted:setup` signs them in (or with the API key
+you entered) and you choose the repository's space, each session starts with who you are and
+what is open in that space, and each coding session is kept as one note of your personal space
+(on by default, off with the `session_notes` option). The `auto_search` option, off by default,
+searches the space with every prompt; its secret filter is best effort.
 
 ```bash
 claude plugin marketplace add stackbone/memku-claude-plugin

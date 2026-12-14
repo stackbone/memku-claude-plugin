@@ -1,8 +1,8 @@
 # AGENTS.md — Memku Claude plugin
 
 The Claude plugin for [Memku](https://github.com/stackbone/memku): a marketplace with the plugins
-that connect Claude to Memku Cloud or to a self-hosted Memku installation and carry the
-`memku-notes` skill. This repository is **public**.
+that connect Claude to Memku Cloud or to a self-hosted Memku installation and carry Memku's
+skills and its Claude Code hooks. This repository is **public**.
 
 ## Rules
 
@@ -16,6 +16,12 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
   (`packages/mcp/src/skills.ts`) and must stay byte-identical to it: never edit those files.
   Change the text in the product, then regenerate here (see Commands). Every plugin carries the
   same copy.
+- **The hooks' program is generated too.** `plugins/*/agent/memku-agent.mjs` and its
+  `memku-agent.licenses.txt` are the Memku CLI's person-only bundle, built from a released product
+  version by `scripts/sync-agent.mjs` and byte-identical to that build: never edit them. The
+  hooks hold no logic of their own; `agent/hooks.json` only runs `memku hook <event> --harness
+claude` from that bundle, and the `setup` and `status` commands only run its commands. A new
+  product release is synced by running the script with its tag.
 - **Never configure an `Authorization` header.** Claude Code never falls back to the OAuth
   sign-in once a server configures one, and it sends it even when the value behind it is empty.
   The optional API key goes in `x-api-key`, which Memku reads and Claude Code does not treat as
@@ -32,15 +38,19 @@ that connect Claude to Memku Cloud or to a self-hosted Memku installation and ca
   [Agent Plugins](https://agent-plugins.org) package (`plugin.json` and `mcp.json` at its root,
   the format Cursor, Grok Build and OpenAI's plugin directory read) that shares the Claude
   plugin's `skills/`. It says what the Claude manifest beside it says: same `name`, same
-  `version` (bump both), same MCP address. It carries no hooks and no headers (OpenAI's directory
-  refuses both), and only the format's own fields; anything vendor-specific goes under
+  `version` (bump both), same MCP address. It declares no hooks and no headers (OpenAI's
+  directory refuses both), and only the format's own fields; anything vendor-specific goes under
   `extensions` (OpenAI's listing and review fields will go in `extensions["com.openai"]`). The
   self-hosted plugin has no portable package: it needs an address asked at install.
   `.cursor-plugin/marketplace.json` lists the portable packages for grok.com's and Cursor's
-  marketplace.
-- **Only what Claude needs**: the MCP connection and the skills. No hooks, commands, agents or
-  `bin/` unless asked for (a top-level `bin/` also stops claude.ai and Cowork from installing a
-  plugin).
+  marketplace. The `agent/` directory beside it belongs to the Claude manifest only: the portable
+  manifest has no field that reads it, and a package for OpenAI's directory leaves it out.
+- **Only what Claude needs**: the MCP connection, the skills, and the hooks with their `setup`
+  and `status` commands. Everything the hooks need lives in `plugins/<name>/agent/`, declared by
+  the manifest's `hooks` and `commands` fields, so a package for a directory that refuses hooks
+  leaves out that one directory. No agents, other commands or `bin/` unless asked for (a
+  top-level `bin/` also stops claude.ai and Cowork from installing a plugin, and a `hooks/`
+  directory at a plugin's root would be picked up without the manifest).
 - Every commit is signed off (`git commit -s`). Never `git push`; commit only when asked.
 - Check plugin behaviour against the current documentation at
   <https://code.claude.com/docs/en/plugins/manifest-reference.md>, not from memory, and with the
@@ -55,7 +65,9 @@ plugins/memku/plugin.json         The portable package of the same plugin (Agent
 .cursor-plugin/marketplace.json   The marketplace Cursor and Grok Build read: the portable packages only
 plugins/memku-self-hosted/        Self-hosted: asks for the address and an optional API key; OAuth sign-in without one
 plugins/<name>/skills/            Generated, see above
+plugins/<name>/agent/             The hooks (hooks.json), the setup and status commands, and the generated CLI bundle
 scripts/sync-skill.mjs            Renders the skills from a Memku checkout, or checks them
+scripts/sync-agent.mjs            Builds the CLI bundle from a Memku release tag into every plugin, or checks it
 scripts/check-portable.mjs        Checks the portable packages and .cursor-plugin/marketplace.json
 docs/grok-marketplace-submission.md  What to paste in grok.com's plugin submission form
 docs/setup-prompt-variants.md        How the setup prompt should vary for ChatGPT, Codex, Cursor and Grok
@@ -68,16 +80,22 @@ manifest, Claude's or a portable one, once per directory.
 
 ## Commands
 
-| Command                                                | What it does                                                           |
-| ------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `claude plugin validate --strict .`                    | Validates the marketplace and every plugin's manifest                  |
-| `claude plugin validate --strict ./plugins/<name>`     | Validates one plugin, with the directory's checks listed               |
-| `node scripts/sync-skill.mjs <memku checkout>`         | Regenerates the skills from the product                                |
-| `node scripts/sync-skill.mjs <memku checkout> --check` | Fails when a skill here differs from the product                       |
-| `node scripts/check-portable.mjs`                      | Checks the portable packages against the format and Claude's manifests |
+| Command                                                      | What it does                                                           |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `claude plugin validate --strict .`                          | Validates the marketplace and every plugin's manifest                  |
+| `claude plugin validate --strict ./plugins/<name>`           | Validates one plugin, with the directory's checks listed               |
+| `node scripts/sync-skill.mjs <memku checkout>`               | Regenerates the skills from the product                                |
+| `node scripts/sync-skill.mjs <memku checkout> --check`       | Fails when a skill here differs from the product                       |
+| `node scripts/sync-agent.mjs <memku checkout> <tag>`         | Builds the CLI bundle of a release (`v0.10.0`) into every plugin       |
+| `node scripts/sync-agent.mjs <memku checkout> <tag> --check` | Fails when a bundle here differs from that release's build             |
+| `node scripts/check-portable.mjs`                            | Checks the portable packages against the format and Claude's manifests |
 
-The sync script needs Node 22.18 or later and only reads the checkout. Run the check, both
-validations and the portable check before every commit.
+Both sync scripts follow one released product version: render the skills from a checkout of the
+same tag the bundle is built from, and say in `docs/guide.md` which Memku version the plugin
+needs. The skill script needs Node 22.18 or later and only reads the checkout. The bundle script
+needs git and pnpm (the version the product names), clones the tag from the checkout into a
+temporary directory and builds there, so the checkout is only read too; the build is
+reproducible. Run both checks, both validations and the portable check before every commit.
 
 To try a change without touching your own Claude Code settings, use a throwaway configuration
 directory:
@@ -90,3 +108,7 @@ claude plugin install memku-self-hosted@memku --config memku_url=https://memku.e
 claude plugin configure memku-self-hosted@memku
 claude mcp list
 ```
+
+The hooks keep their sign-in and settings in the Memku CLI's folder; point `XDG_CONFIG_HOME` at a
+throwaway directory too (Linux) to try them without touching yours, and look at `hook.log` there
+for what each hook did.
