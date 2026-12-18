@@ -37,7 +37,7 @@ Steps, stopping at the first one that fails and saying why:
 6. Run `status` again and tell the person, in a few lines: the next session in this repository
    starts with who they are and what is open in that space; each coding session is kept as one
    note of their personal space unless they turn session notes off (the plugin's `session_notes`
-   option, or `/memku:status session-notes off`); in Memku Cloud each part's summary uses the
+   option, or `/memku-session-notes:status session-notes off`); in Memku Cloud each part's summary uses the
    organization's credits; automatic search on every prompt is off, and the plugin's
    `auto_search` option turns it on (its secret filter is best effort).
 

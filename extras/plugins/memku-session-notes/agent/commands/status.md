@@ -19,9 +19,9 @@ The arguments given: `$ARGUMENTS`.
 - With no arguments, run `status` and show the person what it answers, word for word.
 - With `session-notes on` or `session-notes off`, `auto-search on` or `auto-search off`, or
   `project clear`, run that command, show its answer word for word, then run `status`. The
-  plugin's own options (`/plugin configure memku-self-hosted@memku`) can turn session notes off or automatic
+  plugin's own options (`/plugin configure memku-session-notes@memku-extras`) can turn session notes off or automatic
   search on too; for session notes, an off from either wins.
 - With anything else, run nothing and list the arguments above.
 
 If `node` is missing or below version 22, say that the hooks need Node 22 or later. If the answer
-says no space is chosen or nobody is signed in, point to `/memku-self-hosted:setup`.
+says no space is chosen or nobody is signed in, point to `/memku-session-notes:setup`.

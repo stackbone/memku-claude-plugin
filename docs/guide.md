@@ -6,37 +6,64 @@ Cursor and Codex), the tool list, the skills, the hooks and troubleshooting.
 
 [Memku](https://github.com/stackbone/memku) is open source company memory for people and AI agents:
 Markdown notes with observations and relations, search, and a remote MCP server. This repository
-is the Claude marketplace for it. Installing one of its plugins gives Claude:
+holds the Claude plugins for it, in two marketplaces:
+
+- **`memku`**, the repository's own marketplace (`.claude-plugin/marketplace.json`), the one
+  listed in Anthropic's plugin directory. It holds one plugin, `memku`, for Memku Cloud: the
+  connection to `https://mcp.memku.io/mcp` and Memku's skills. Nothing is asked at install.
+- **`memku-extras`**, a second marketplace in the same repository (`extras/`), which you add by
+  hand from its URL. It holds `memku-self-hosted`, for an installation you run yourself, and
+  `memku-session-notes`, the Claude Code hooks for Memku Cloud. Neither is part of the directory
+  listing.
+
+Between them, the plugins give Claude:
 
 - **The connection to Memku**. No manual `claude mcp add`.
 - **Memku's skills**: `memku-notes`, which teaches Claude Memku's note format (frontmatter,
   observations, relations, links) and which tool to use to record or change a note, and the
   skills for setting Memku up, a brief, a decision, a checkpoint, a session's learnings, the Me
   note interview and notes about a repository (see [The skills](#the-skills)).
-- **Hooks for Claude Code** (from plugin version 1.1.0, with Memku 0.10.0 or later): a session
-  starts with who you are and what is open in the repository's space, each coding session is
-  kept as one note of your personal space, and, if you turn it on, each prompt searches the
-  repository's space. See [Hooks](#hooks).
+- **Hooks for Claude Code** (with Memku 0.10.0 or later): a session starts with who you are and
+  what is open in the repository's space, each coding session is kept as one note of your
+  personal space, and, if you turn it on, each prompt searches the repository's space. See
+  [Hooks](#hooks).
 
-Plugin version 1.1.0 needs **Memku 0.10.0 or later**: the hooks are taken from that release.
-The skills are those of Memku 0.16.0; `memku-setup` follows Memku's setup instructions from that
-version and says so when an earlier installation has none. The connection and the `memku-notes`
-skill also work with earlier versions; the hooks are not supported there.
+The hooks need **Memku 0.10.0 or later**: they are taken from that release. The skills are those
+of Memku 0.16.0; `memku-setup` follows Memku's setup instructions from that version and says so
+when an earlier installation has none. The connection and the `memku-notes` skill also work with
+earlier versions; the hooks are not supported there.
 
-There are two plugins. Install the one for where your Memku is:
+Install the plugins for where your Memku is:
 
-| Your Memku                                                | Plugin              | Connects to                | At install                           |
-| --------------------------------------------------------- | ------------------- | -------------------------- | ------------------------------------ |
-| **Memku Cloud**, at `memku.io`                            | `memku`             | `https://mcp.memku.io/mcp` | Nothing to enter: you sign in        |
-| **An installation you or your company run** (self-hosted) | `memku-self-hosted` | `<your address>/api/mcp`   | Its address, and an optional API key |
+| Your Memku                                       | Plugin                | Marketplace    | Brings                                                | At install                                        |
+| ------------------------------------------------ | --------------------- | -------------- | ----------------------------------------------------- | ------------------------------------------------- |
+| **Memku Cloud**, at `memku.io`                   | `memku`               | `memku`        | Connection to `https://mcp.memku.io/mcp`, skills      | Nothing to enter: you sign in                     |
+| **Memku Cloud**, hooks in Claude Code (optional) | `memku-session-notes` | `memku-extras` | Hooks, with their `setup` and `status` commands       | Nothing; `setup` asks your organization's address |
+| **An installation you or your company run**      | `memku-self-hosted`   | `memku-extras` | Connection to `<your address>/api/mcp`, skills, hooks | Its address, and an optional API key              |
 
-Both can be installed side by side; see [Both plugins together](#both-plugins-together).
+`memku` and `memku-self-hosted` can be installed side by side; see
+[Both plugins together](#both-plugins-together). If you installed from this repository before
+`memku` 2.0.0, see [Moving to the new marketplaces](#moving-to-the-new-marketplaces).
+
+### Add the `memku-extras` marketplace
+
+Claude Code adds a marketplace from the URL of its `marketplace.json`, then fetches each of its
+plugins from this repository:
+
+```bash
+claude plugin marketplace add https://raw.githubusercontent.com/stackbone/memku-claude-plugin/main/extras/.claude-plugin/marketplace.json
+```
+
+Or inside a session, `/plugin marketplace add` with the same URL. The marketplace is called
+`memku-extras`, so its plugins are installed as `<plugin>@memku-extras`.
 
 ## Memku Cloud
 
 ### Install in Claude Code
 
-Add this repository as a marketplace, then install the plugin. From your shell:
+Once Memku is listed in Anthropic's plugin directory, install it from there (`/plugin`, then
+**Discover**). Until then, or from your shell, add this repository as a marketplace and install
+the plugin:
 
 ```bash
 claude plugin marketplace add stackbone/memku-claude-plugin
@@ -45,7 +72,7 @@ claude plugin install memku@memku
 
 Or inside a session: `/plugin marketplace add stackbone/memku-claude-plugin`, then
 `/plugin install memku@memku`. Claude Code asks nothing: the address is part of the
-plugin.
+plugin. For the hooks, install [`memku-session-notes`](#hooks) too.
 
 ### Sign in
 
@@ -132,26 +159,28 @@ Memku Cloud. The address you entered is no longer used: it stays saved under `me
 nothing reads it. To keep reaching your installation:
 
 ```bash
-claude plugin install memku-self-hosted@memku --config memku_url=https://memku.example.com
+claude plugin marketplace add https://raw.githubusercontent.com/stackbone/memku-claude-plugin/main/extras/.claude-plugin/marketplace.json
+claude plugin install memku-self-hosted@memku-extras --config memku_url=https://memku.example.com
 claude plugin uninstall memku@memku   # unless you also use Memku Cloud
 ```
 
 Then sign in again from `/mcp` (the server is now `plugin:memku-self-hosted:memku`), or enter
-your API key again with `/plugin configure memku-self-hosted@memku`. Permission rules written for
+your API key again with `/plugin configure memku-self-hosted@memku-extras`. Permission rules written for
 `mcp__plugin_memku_memku__<tool>` now apply to Memku Cloud's tools: rename them to
 `mcp__plugin_memku-self-hosted_memku__<tool>`. This was tested with Claude Code 2.1.326.
 
 ### Install in Claude Code
 
-Add this repository as a marketplace, then install the plugin. From your shell:
+Add the [`memku-extras` marketplace](#add-the-memku-extras-marketplace), then install the plugin.
+From your shell:
 
 ```bash
-claude plugin marketplace add stackbone/memku-claude-plugin
-claude plugin install memku-self-hosted@memku
+claude plugin marketplace add https://raw.githubusercontent.com/stackbone/memku-claude-plugin/main/extras/.claude-plugin/marketplace.json
+claude plugin install memku-self-hosted@memku-extras
 ```
 
-Or inside a session: `/plugin marketplace add stackbone/memku-claude-plugin`, then
-`/plugin install memku-self-hosted@memku`.
+Or inside a session: `/plugin marketplace add` with the same URL, then
+`/plugin install memku-self-hosted@memku-extras`.
 
 Claude Code then asks two questions:
 
@@ -161,8 +190,8 @@ Claude Code then asks two questions:
 | **Memku API key** | Leave it empty to sign in with your Memku account. Or a key created in Memku, starting with `memku_`; the input is masked. |
 
 Installing from the shell does not ask: pass the address with
-`claude plugin install memku-self-hosted@memku --config memku_url=https://memku.example.com`, or answer
-later with `/plugin configure memku-self-hosted@memku` in a session. The same command changes your answers
+`claude plugin install memku-self-hosted@memku-extras --config memku_url=https://memku.example.com`, or answer
+later with `/plugin configure memku-self-hosted@memku-extras` in a session. The same command changes your answers
 afterwards.
 
 #### Sign in
@@ -182,7 +211,7 @@ the key and there is nothing to sign in to. The key decides what Claude may reac
 
 The key is stored in your system's secure storage, not in `settings.json`, and is sent in the
 `x-api-key` header only to the address you entered. Because it is a secret, enter it in the
-dialog (`/plugin configure memku-self-hosted@memku`) rather than on a command line, where it would stay in
+dialog (`/plugin configure memku-self-hosted@memku-extras`) rather than on a command line, where it would stay in
 your shell history. To go back to signing in, clear the key in the same dialog.
 
 #### Why the key goes in `x-api-key`
@@ -355,9 +384,9 @@ codex plugin marketplace add stackbone/memku-claude-plugin
 codex plugin add memku@memku
 ```
 
-Codex reads this repository's Claude marketplace and installs `memku` from it; do not install
-`memku-self-hosted` there, since Codex does not ask for its address. Cursor and Grok Build read
-`.cursor-plugin/marketplace.json`, which lists `memku` only.
+Codex reads this repository's Claude marketplace, which lists `memku` only, and installs it from
+there. Cursor and Grok Build read `.cursor-plugin/marketplace.json`, which lists `memku` only
+too.
 
 ## What the plugins give
 
@@ -411,7 +440,8 @@ Code a tool's full name is `mcp__plugin_memku_memku__<tool>` with Memku Cloud an
 ### The skills
 
 Every skill's text is the one Memku itself publishes (its MCP prompts and the `memku-notes`
-resource), copied here unchanged, and both plugins carry the same copies. Claude loads each one
+resource), copied here unchanged, and `memku` and `memku-self-hosted` carry the same copies
+(`memku-session-notes` carries none: install `memku` beside it). Claude loads each one
 on its own when the request fits; you can also call it by name, as `/memku:<skill>` or
 `/memku-self-hosted:<skill>`.
 
@@ -438,8 +468,17 @@ it found, and to add the `toLink` candidates and the suggested relations it agre
 
 ## Hooks
 
-From plugin version 1.1.0, both plugins carry hooks for Claude Code. They need **Memku 0.10.0 or
-later** and **Node 22 or later** on your `PATH`: every hook runs the Memku CLI's commands for
+The hooks come in two plugins of the [`memku-extras` marketplace](#add-the-memku-extras-marketplace):
+`memku-session-notes` for Memku Cloud, installed beside `memku`, and `memku-self-hosted`, which
+carries them with its connection. The `memku` plugin itself has no hooks from version 2.0.0. For
+Memku Cloud:
+
+```bash
+claude plugin marketplace add https://raw.githubusercontent.com/stackbone/memku-claude-plugin/main/extras/.claude-plugin/marketplace.json
+claude plugin install memku-session-notes@memku-extras
+```
+
+The hooks need **Memku 0.10.0 or later** and **Node 22 or later** on your `PATH`: every hook runs the Memku CLI's commands for
 people, which the plugin carries as one file (`agent/memku-agent.mjs`, built from the Memku
 release named in its first line, Apache-2.0, with the licenses of what it holds in
 `agent/memku-agent.licenses.txt`). The hooks run in Claude Code only (the terminal, the IDE
@@ -447,18 +486,18 @@ extensions and the desktop app's Code tab).
 
 Every hook fails open: without a space chosen for the repository, without a sign-in, in a
 subagent, on any error or past its deadline it prints nothing and Claude Code goes on. Why a hook
-did nothing is kept in `hook.log` in the Memku CLI's settings folder, and `/memku:status` shows
-the last run of each.
+did nothing is kept in `hook.log` in the Memku CLI's settings folder, and
+`/memku-session-notes:status` (or `/memku-self-hosted:status`) shows the last run of each.
 
 ### Set up
 
-Run `/memku:setup` (or `/memku-self-hosted:setup`) in a session in the repository. It:
+Run `/memku-session-notes:setup` (or `/memku-self-hosted:setup`) in a session in the repository. It:
 
 1. Checks Node.
 2. Signs the hooks in with the Memku CLI's browser sign-in, once per machine: your browser opens
    your Memku, where you sign in and allow reading and writing. With Memku Cloud the hooks sign
    in at **your organization's own address**, the one your browser shows when you open Memku,
-   not at `https://mcp.memku.io/mcp`: `/memku:setup` asks for it. With the self-hosted plugin they
+   not at `https://mcp.memku.io/mcp`: `/memku-session-notes:setup` asks for it. With the self-hosted plugin they
    use the address you entered at install. The sign-in is kept in the CLI's `credentials.json`
    (mode 600) in `~/.config/memku` on Linux, `~/Library/Application Support/memku` on macOS or
    `%APPDATA%\memku` on Windows, and is shared by every repository on the machine. It is separate
@@ -472,9 +511,9 @@ only to the address entered with it, and need no sign-in; `/memku-self-hosted:se
 for the space (it signs in to read your spaces, or tells you how to store the key for the CLI
 yourself).
 
-`/memku:status` (or `/memku-self-hosted:status`) shows where the hooks are signed in, the
-repository's space, the person, whether session notes and automatic search are on and why, and
-the last session start, prompt search and session capture. `/memku:status session-notes off`,
+`/memku-session-notes:status` (or `/memku-self-hosted:status`) shows where the hooks are signed
+in, the repository's space, the person, whether session notes and automatic search are on and
+why, and the last session start, prompt search and session capture. `status session-notes off`,
 `auto-search on` and the like change the CLI's own switches; `project clear` forgets the
 repository's space.
 
@@ -508,13 +547,14 @@ a separate step of yours.
 - **Cost:** your installation's chat model summarises each part; in Memku Cloud each part's
   summary uses your organization's credits.
 - **Off:** set the plugin's **Keep coding sessions as notes** option (`session_notes`) to off
-  with `/plugin configure memku@memku`, or run `/memku:status session-notes off`. An off from
-  either wins. Turns of a session captured while it is off are skipped, never sent later.
+  with `/plugin configure memku-session-notes@memku-extras` (or `memku-self-hosted@memku-extras`),
+  or run `/memku-session-notes:status session-notes off`. An off from either wins. Turns of a session captured while it is off are skipped, never sent later.
 
 ### Automatic search
 
 **Off by default.** Turn it on with the plugin's **Search Memku with every prompt** option
-(`auto_search`), with `/plugin configure memku@memku`, or with `/memku:status auto-search on`.
+(`auto_search`), with `/plugin configure memku-session-notes@memku-extras`, or with
+`/memku-session-notes:status auto-search on`.
 On, the words of each prompt you send go to your Memku installation as a search of the
 repository's space. Text inside `<private>…</private>` is never searched.
 
@@ -540,17 +580,54 @@ Claude Code only merges servers that share an address. Each also carries a copy 
 `memku-notes` skill (`/memku:memku-notes` and `/memku-self-hosted:memku-notes`); the two copies are
 identical, as are the other skills.
 
-Both also carry the [hooks](#hooks), and Claude Code runs each plugin's: with both installed, a
-session starts with Memku's context twice. The hooks share one set of CLI settings (the sign-ins,
-the repository's space and the capture state), so a session is still kept as one note, but you
-may prefer to keep only one of the two plugins enabled per machine
-(`claude plugin disable memku@memku`).
+`memku-self-hosted` carries the [hooks](#hooks), and so does `memku-session-notes`. With both
+installed, Claude Code runs each plugin's hooks and a session starts with Memku's context twice.
+The hooks share one set of CLI settings (the sign-ins, the repository's space and the capture
+state), so a session is still kept as one note, but you may prefer to keep only one of the two
+enabled per machine (`claude plugin disable memku-session-notes@memku-extras`).
+
+## Moving to the new marketplaces
+
+Up to `memku` 1.1.0 the `memku` marketplace held both plugins, each with the hooks. From `memku`
+2.0.0 the `memku` marketplace holds only the Memku Cloud plugin, without hooks, and the hooks and
+the self-hosted plugin are in `memku-extras`. The hooks' sign-in and the spaces chosen for your
+repositories are kept by the Memku CLI, not by the plugin, so nothing has to be set up again.
+
+**Memku Cloud, keeping the hooks.** Update `memku`, then add `memku-extras` and install the hooks:
+
+```bash
+claude plugin marketplace update memku
+claude plugin update memku@memku
+claude plugin marketplace add https://raw.githubusercontent.com/stackbone/memku-claude-plugin/main/extras/.claude-plugin/marketplace.json
+claude plugin install memku-session-notes@memku-extras
+```
+
+The commands are now `/memku-session-notes:setup` and `/memku-session-notes:status`. If you had
+changed the `auto_search` or `session_notes` option, set it again with
+`/plugin configure memku-session-notes@memku-extras`: options are kept per plugin. Without
+`memku-session-notes`, updating `memku` simply ends the hooks.
+
+**Self-hosted.** `memku-self-hosted@memku` gets no more updates. Install it again from
+`memku-extras`, with the same address:
+
+```bash
+claude plugin uninstall memku-self-hosted@memku
+claude plugin marketplace add https://raw.githubusercontent.com/stackbone/memku-claude-plugin/main/extras/.claude-plugin/marketplace.json
+claude plugin install memku-self-hosted@memku-extras --config memku_url=https://memku.example.com
+```
+
+The server keeps its name (`plugin:memku-self-hosted:memku`), so permission rules still apply.
+Sign in again from `/mcp` if asked, or enter your API key again with
+`/plugin configure memku-self-hosted@memku-extras`. When you no longer use Memku Cloud either,
+remove the old marketplace: `claude plugin marketplace remove memku`.
 
 ## Update
 
 ```bash
 claude plugin marketplace update memku
-claude plugin update memku@memku   # or memku-self-hosted@memku
+claude plugin update memku@memku
+claude plugin marketplace update memku-extras
+claude plugin update memku-session-notes@memku-extras   # or memku-self-hosted@memku-extras
 ```
 
 Restart Claude Code to apply it. The answers you gave at install are kept.
@@ -558,8 +635,10 @@ Restart Claude Code to apply it. The answers you gave at install are kept.
 ## Remove
 
 ```bash
-claude plugin uninstall memku@memku   # or memku-self-hosted@memku
+claude plugin uninstall memku@memku
 claude plugin marketplace remove memku
+claude plugin uninstall memku-session-notes@memku-extras   # or memku-self-hosted@memku-extras
+claude plugin marketplace remove memku-extras
 ```
 
 Removing the marketplace also uninstalls its plugins. To end the sign-in itself, use **Clear
@@ -572,13 +651,16 @@ delete `credentials.json` and `projects.json` there.
 
 ## Troubleshooting
 
-- **No Memku line when a session starts**: run `/memku:status`. It says whether the repository
+- **No Memku line when a session starts**: run `/memku-session-notes:status` (or
+  `/memku-self-hosted:status`); without either plugin there are no hooks. It says whether the repository
   has a space, whether the hooks are signed in and why the last session start printed nothing.
   The installation must run Memku 0.10.0 or later, and `node --version` must be 22 or later.
-- **The hooks' sign-in expired or was revoked**: `/memku:status` says to sign in again; run
-  `/memku:setup`.
+- **The hooks' sign-in expired or was revoked**: the `status` command says to sign in again; run
+  `/memku-session-notes:setup` (or `/memku-self-hosted:setup`).
+- **`/memku:setup` or `/memku:status` is gone**: from `memku` 2.0.0 the hooks are in
+  `memku-session-notes`; see [Moving to the new marketplaces](#moving-to-the-new-marketplaces).
 - **Session notes are missing**: a first part with fewer than 3 prompts keeps nothing, and
-  headless runs and subagents are never captured. `/memku:status` shows the last capture.
+  headless runs and subagents are never captured. The `status` command shows the last capture.
 - **`memku@memku` now asks to sign in to Memku Cloud instead of reaching your installation**:
   `memku` is the Memku Cloud plugin from version 1.0.0; see
   [If you installed `memku` for your own installation](#if-you-installed-memku-for-your-own-installation).
@@ -589,10 +671,10 @@ delete `credentials.json` and `projects.json` there.
   [More than one organization](#more-than-one-organization). `claude mcp list` shows it.
 - **The self-hosted server needs authentication**: with no API key, run `/mcp` and sign in. With a key, the
   server refused it (mistyped, revoked or expired), and signing in does not help while the key is
-  sent: enter a valid key, or clear it, with `/plugin configure memku-self-hosted@memku`.
+  sent: enter a valid key, or clear it, with `/plugin configure memku-self-hosted@memku-extras`.
 - **"URL is unset or invalid"**: the address is empty or has no `https://`.
 - **The connection fails although the address opens in a browser**: it probably carries a path;
   see [The address](#the-address).
 - **The self-hosted server is missing from `/mcp`**: the address is still empty (Claude Code does not load
   the server until it is set), or the old `memku-api-key` plugin is installed too with the same
-  address. Run `/plugin configure memku-self-hosted@memku`, or uninstall `memku-api-key@memku`.
+  address. Run `/plugin configure memku-self-hosted@memku-extras`, or uninstall `memku-api-key@memku`.

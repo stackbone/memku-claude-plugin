@@ -30,7 +30,7 @@ https://github.com/stackbone/memku-claude-plugin
 The repository rather than the bare address, so the listing carries the skills as well as the
 connection. Its `.cursor-plugin/marketplace.json` lists one plugin, `memku`, at `plugins/memku`:
 an Agent Plugins package whose `mcp.json` points at `https://mcp.memku.io/mcp` and whose `skills/`
-holds `memku-notes`. The self-hosted plugin of the same repository is not listed. If the reviewers
+holds `memku-notes`. The self-hosted plugin and the hooks of the same repository (under `extras/`) are not listed. If the reviewers
 ask for an address instead, it is `https://mcp.memku.io/mcp`.
 
 **Logo URL**

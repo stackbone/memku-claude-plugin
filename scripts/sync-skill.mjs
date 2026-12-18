@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Renders the skills Memku publishes (packages/mcp/src/skills.ts in a product checkout) into every
-// plugin of this repository, or checks that the copies here are identical to them. A plugin is a
-// directory under plugins/ with a Claude manifest (.claude-plugin/plugin.json), an Agent Plugins
-// manifest (plugin.json), or both; when it has both, the two share one skills/ directory, so each
-// skill is written once per directory. Every skill the product publishes is written, so a new one
-// reaches every plugin without a change here.
+// plugin of this repository that connects to Memku, or checks that the copies here are identical
+// to them. A plugin is a directory under plugins/ or extras/plugins/ with a Claude manifest
+// (.claude-plugin/plugin.json), an Agent Plugins manifest (plugin.json), or both; when it has both,
+// the two share one skills/ directory, so each skill is written once per directory. A plugin whose
+// only manifest is Claude's and declares no MCP server (memku-session-notes: hooks only) carries no
+// skills. Every skill the product publishes is written, so a new one reaches every plugin without a
+// change here.
 //
 //   node scripts/sync-skill.mjs <path to a memku checkout>           write the skills
 //   node scripts/sync-skill.mjs <path to a memku checkout> --check   fail when they differ
@@ -17,6 +19,8 @@ import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SKILLS_SOURCE = 'packages/mcp/src/skills.ts'
+/** The directories that hold plugins, one per marketplace of this repository. */
+const PLUGIN_ROOTS = ['plugins', join('extras', 'plugins')]
 const RELATIVE_IMPORT = /(\bfrom\s*|\bimport\s*)(['"])(\.{1,2}\/[^'"]+)\2/g
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -69,15 +73,22 @@ async function renderSkills(checkout) {
 }
 
 async function pluginDirs() {
-  const root = join(repoRoot, 'plugins')
-  const names = await readdir(root)
   const dirs = []
-  for (const name of names.sort()) {
-    const dir = join(root, name)
-    const claude = await exists(join(dir, '.claude-plugin', 'plugin.json'))
-    if (claude || (await exists(join(dir, 'plugin.json')))) dirs.push(dir)
+  for (const root of PLUGIN_ROOTS.map((path) => join(repoRoot, path))) {
+    if (!(await exists(root))) continue
+    for (const name of (await readdir(root)).sort()) {
+      const dir = join(root, name)
+      if (await exists(join(dir, 'plugin.json'))) {
+        dirs.push(dir)
+        continue
+      }
+      const claudePath = join(dir, '.claude-plugin', 'plugin.json')
+      if (!(await exists(claudePath))) continue
+      const claude = JSON.parse(await readFile(claudePath, 'utf8'))
+      if (claude.mcpServers) dirs.push(dir)
+    }
   }
-  if (dirs.length === 0) fail(`No plugin found under ${root}.`)
+  if (dirs.length === 0) fail(`No plugin found under ${PLUGIN_ROOTS.join(' or ')}.`)
   return dirs
 }
 
