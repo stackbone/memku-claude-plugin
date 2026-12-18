@@ -16,7 +16,7 @@ answers as the hooks would.
 
 The installation's address is the one entered when the plugin was installed:
 `${user_config.memku_url}`. If it is empty, tell the person to enter it with
-`/plugin configure memku-self-hosted@memku` and stop.
+`/plugin configure memku-self-hosted@memku-extras` and stop.
 
 Steps, stopping at the first one that fails and saying why:
 

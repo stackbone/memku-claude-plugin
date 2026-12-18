@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 // Checks the portable packages of this repository: every directory under plugins/ with an Agent
 // Plugins manifest (a plugin.json at its root, https://agent-plugins.org, version 1.0.0), and the
-// Grok Build / Cursor marketplace file that lists them (.cursor-plugin/marketplace.json).
+// Grok Build / Cursor marketplace file that lists them (.cursor-plugin/marketplace.json). It also
+// checks the Claude marketplace submitted to Anthropic's directory (.claude-plugin/marketplace.json):
+// it lists only plugins under plugins/, and each reaches one fixed MCP address, asks nothing at
+// install and carries no hooks or commands. The self-hosted plugin and the hooks live in the
+// memku-extras marketplace under extras/, which this check does not read.
 //
 //   node scripts/check-portable.mjs
 //
@@ -303,6 +307,43 @@ async function checkCursorMarketplace(packages) {
   }
 }
 
+/** The listed Claude marketplace: fixed addresses only, nothing asked at install, no hooks. */
+async function checkListedMarketplace() {
+  const path = join(repoRoot, '.claude-plugin', 'marketplace.json')
+  const where = rel(path)
+  const marketplace = await readJson(path)
+  if (!isObject(marketplace)) return
+  if (!Array.isArray(marketplace.plugins) || marketplace.plugins.length === 0)
+    return report(where, '"plugins" must be a non-empty array')
+  for (const entry of marketplace.plugins) {
+    const at = `${where} plugin "${entry?.name}"`
+    if (!isString(entry?.source) || !entry.source.startsWith('./plugins/')) {
+      report(at, '"source" must be a ./plugins/<name> path')
+      continue
+    }
+    const manifestPath = join(resolve(repoRoot, entry.source), '.claude-plugin', 'plugin.json')
+    const manifest = await readJson(manifestPath)
+    if (!isObject(manifest)) continue
+    const mat = rel(manifestPath)
+    for (const key of ['hooks', 'commands', 'userConfig', 'agents']) {
+      if (key in manifest) report(mat, `"${key}" is not allowed in the listed marketplace`)
+    }
+    for (const dir of ['hooks', 'commands', 'agents', 'agent']) {
+      if (await exists(join(resolve(repoRoot, entry.source), dir)))
+        report(
+          `${rel(resolve(repoRoot, entry.source))}/${dir}`,
+          'is not allowed in the listed marketplace',
+        )
+    }
+    const servers = isObject(manifest.mcpServers) ? Object.entries(manifest.mcpServers) : []
+    if (servers.length === 0) report(mat, 'declares no MCP server')
+    for (const [name, server] of servers) {
+      if (!isString(server?.url)) report(`${mat} server "${name}"`, '"url" is required')
+      else checkUrl(`${mat} server "${name}"`, server.url)
+    }
+  }
+}
+
 const pluginsRoot = join(repoRoot, 'plugins')
 const packages = new Map()
 for (const name of (await readdir(pluginsRoot)).sort()) {
@@ -311,11 +352,12 @@ for (const name of (await readdir(pluginsRoot)).sort()) {
 }
 if (packages.size === 0) report(rel(pluginsRoot), 'holds no portable package (plugin.json)')
 await checkCursorMarketplace(packages)
+await checkListedMarketplace()
 
 if (problems.length > 0) {
   console.error(problems.join('\n'))
   process.exit(1)
 }
 console.log(
-  `The portable packages are valid: ${[...packages.keys()].map(rel).join(', ')}, and .cursor-plugin/marketplace.json.`,
+  `The portable packages are valid: ${[...packages.keys()].map(rel).join(', ')}, .cursor-plugin/marketplace.json and .claude-plugin/marketplace.json.`,
 )

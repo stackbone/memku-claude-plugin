@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Builds the Memku CLI's person-only bundle (memku-agent.mjs, the program the plugins' hooks and
 // commands run) from one released product version, and writes it with its license notices into
-// the agent/ directory of every plugin of this repository, or checks that the copies here are
-// identical to that build.
+// the agent/ directory of every plugin of this repository that declares hooks, or checks that the
+// copies here are identical to that build. Plugins live under plugins/ (the marketplace submitted
+// to Anthropic's directory, which carries no hooks) and under extras/plugins/ (the memku-extras
+// marketplace, added by hand); only the latter carry hooks today.
 //
 //   node scripts/sync-agent.mjs <path to a memku checkout> <version tag>           write the bundle
 //   node scripts/sync-agent.mjs <path to a memku checkout> <version tag> --check   fail when it differs
@@ -18,10 +20,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-/** The files of the product's build that every plugin carries under agent/. */
+/** The files of the product's build that every plugin with hooks carries under agent/. */
 const FILES = ['memku-agent.mjs', 'memku-agent.licenses.txt']
 const DIST = 'apps/cli/dist'
 const VERSION_TAG = /^v\d+\.\d+\.\d+$/
+/** The directories that hold plugins, one per marketplace of this repository. */
+const PLUGIN_ROOTS = ['plugins', join('extras', 'plugins')]
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -67,13 +71,19 @@ async function build(checkout, tag) {
   }
 }
 
+/** Every plugin whose Claude manifest declares hooks: those run the bundle. */
 async function pluginDirs() {
-  const root = join(repoRoot, 'plugins')
   const dirs = []
-  for (const name of (await readdir(root)).sort()) {
-    if (await exists(join(root, name, '.claude-plugin', 'plugin.json'))) dirs.push(join(root, name))
+  for (const root of PLUGIN_ROOTS.map((path) => join(repoRoot, path))) {
+    if (!(await exists(root))) continue
+    for (const name of (await readdir(root)).sort()) {
+      const manifestPath = join(root, name, '.claude-plugin', 'plugin.json')
+      if (!(await exists(manifestPath))) continue
+      const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
+      if (manifest.hooks) dirs.push(join(root, name))
+    }
   }
-  if (dirs.length === 0) fail(`No plugin found under ${root}.`)
+  if (dirs.length === 0) fail(`No plugin with hooks found under ${PLUGIN_ROOTS.join(' or ')}.`)
   return dirs
 }
 

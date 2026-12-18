@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../../assets/banner.png" alt="Memku" width="100%">
+  <img src="../../../assets/banner.png" alt="Memku" width="100%">
 </p>
 
 # Memku (self-hosted)
@@ -23,13 +23,16 @@ what is open in that space, and each coding session is kept as one note of your 
 (on by default, off with the `session_notes` option). The `auto_search` option, off by default,
 searches the space with every prompt; its secret filter is best effort.
 
+It is in the `memku-extras` marketplace, which you add by its URL:
+
 ```bash
-claude plugin marketplace add stackbone/memku-claude-plugin
-claude plugin install memku-self-hosted@memku
+claude plugin marketplace add https://raw.githubusercontent.com/stackbone/memku-claude-plugin/main/extras/.claude-plugin/marketplace.json
+claude plugin install memku-self-hosted@memku-extras --config memku_url=https://memku.example.com
 ```
 
-For Memku Cloud, the hosted Memku at `memku.io`, install `memku@memku` instead. This plugin was
-called `memku` up to version 0.2.0; the full guide says how to move an install of that version.
+For Memku Cloud, the hosted Memku at `memku.io`, install `memku@memku` instead. Up to version 1.1.0
+this plugin was in the `memku` marketplace (`memku-self-hosted@memku`), and up to version 0.2.0 it
+was called `memku`; the full guide says how to move an install of either.
 
 Install, configuration, signing in and troubleshooting are described in the
 [full guide](https://github.com/stackbone/memku-claude-plugin/blob/main/docs/guide.md).

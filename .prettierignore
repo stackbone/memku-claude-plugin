@@ -1,5 +1,6 @@
 # Generated from the Memku source; must stay byte-identical to it.
 plugins/*/skills/
-plugins/*/agent/memku-agent.mjs
-plugins/*/agent/memku-agent.licenses.txt
+extras/plugins/*/skills/
+extras/plugins/*/agent/memku-agent.mjs
+extras/plugins/*/agent/memku-agent.licenses.txt
 LICENSE

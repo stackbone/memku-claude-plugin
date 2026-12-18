@@ -1,0 +1,32 @@
+{
+  "name": "memku-extras",
+  "description": "Memku plugins kept out of the directory listing: the connection to a self-hosted Memku installation, and the Claude Code hooks (session notes) for Memku Cloud and self-hosted installations. Add it from its URL; every plugin is fetched from this repository's extras/plugins/.",
+  "owner": {
+    "name": "Stackbone",
+    "url": "https://github.com/stackbone"
+  },
+  "plugins": [
+    {
+      "name": "memku-self-hosted",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/stackbone/memku-claude-plugin.git",
+        "path": "extras/plugins/memku-self-hosted",
+        "ref": "main"
+      },
+      "description": "For a Memku installation you or your company run yourself: connects Claude to it, teaches it Memku's note format and carries the session-notes hooks. You enter its address, then sign in with your Memku account or give an API key. For Memku Cloud, install memku from the memku marketplace instead.",
+      "category": "productivity"
+    },
+    {
+      "name": "memku-session-notes",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/stackbone/memku-claude-plugin.git",
+        "path": "extras/plugins/memku-session-notes",
+        "ref": "main"
+      },
+      "description": "Claude Code hooks for Memku Cloud, beside the memku plugin: each session starts with who you are and what is open in the repository's Memku space, and each coding session is kept as one note of your personal space. /memku-session-notes:setup signs the Memku CLI in at your organization's own address. Needs Node 22 or later.",
+      "category": "productivity"
+    }
+  ]
+}
